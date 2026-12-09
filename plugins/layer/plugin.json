@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "layer",
-  "version": "0.2.0",
-  "description": "AI game asset creation: generate 2D, 3D, video, and audio assets and run creative workflows from your agent, powered by Layer's model-agnostic platform.",
+  "name": "layer-ai",
+  "version": "0.3.0",
+  "description": "Generate game art, sprites, textures, 3D models, video, and audio with your Layer account, with skills that direct each generation toward an asset you can ship.",
   "author": { "name": "Layer", "url": "https://layer.ai" },
   "homepage": "https://layer.ai",
   "repository": "https://github.com/layerai/skills",
@@ -25,9 +25,9 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Layer",
-        "shortDescription": "AI game asset creation",
-        "longDescription": "Layer is a model-agnostic platform for AI game-asset creation. Generate 2D images, 3D meshes, video, and audio; estimate the creative-unit cost of a generation before running it; run saved multi-step creative workflows; and manage your Layer workspaces, projects, and file uploads. Connect your existing Layer account to get started.",
+        "displayName": "Layer AI",
+        "shortDescription": "Generate game assets",
+        "longDescription": "Layer AI connects your Layer account so you can create game assets from a conversation.\n\n- Generate images, video, 3D models, and audio with the models enabled in your workspace.\n- See how many Creative Units a generation costs before it runs.\n- Run the workflows your team saved in Layer, and train styles from your own reference images.\n- Pack and split sprite sheets, export tilesets and UI kits, and edit clips into one video.\n\nIncluded skills cover what makes an asset usable: sprites that read at small sizes, textures that tile without a seam, characters that stay consistent across images, game UI, store art, and video.\n\nRequires a Layer account. Generations spend your workspace's Creative Units.",
         "developerName": "Layer",
         "category": "Creativity",
         "websiteURL": "https://layer.ai",
@@ -92,7 +92,7 @@
         }
       },
       "publication": {
-        "release_notes": "Adds 31 craft skills (sprites, tilesets, textures, video, audio, game UI, UA creatives, and more) and makes the layer skill the onboarding skill, replacing using-layer."
+        "release_notes": "Renames the plugin to Layer AI (package name layer-ai) and rewrites the listing description to state what the plugin does."
       }
     },
     "com.anthropic": {

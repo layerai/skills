@@ -1,8 +1,8 @@
 {
-  "name": "layer",
+  "name": "layer-ai",
   "displayName": "Layer",
-  "version": "0.2.0",
-  "description": "AI game asset creation: generate 2D, 3D, video, and audio assets and run creative workflows from your agent, powered by Layer's model-agnostic platform.",
+  "version": "0.3.0",
+  "description": "Generate game art, sprites, textures, 3D models, video, and audio with your Layer account, with skills that direct each generation toward an asset you can ship.",
   "author": { "name": "Layer", "url": "https://layer.ai" },
   "homepage": "https://layer.ai",
   "repository": "https://github.com/layerai/skills",

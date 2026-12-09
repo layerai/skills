@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes dist/layer-<version>.zip, the package uploaded to the OpenAI plugin portal.
+// Writes dist/layer-ai-<version>.zip, the package uploaded to the OpenAI plugin portal.
 // The plugin folder is exactly what ships, so the ZIP is its contents.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";

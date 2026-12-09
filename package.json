@@ -29,11 +29,11 @@
     "tools:check": "node ./scripts/check-tool-references.mjs"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "cspell": "^10.5.2",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "cspell": "^10.7.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-sh": "^0.20.2"
   }
 }

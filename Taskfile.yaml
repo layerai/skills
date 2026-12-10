@@ -300,7 +300,10 @@ tasks:
       curl -fsSL https://agent-plugins.org/schemas/1.0.0/plugin.schema.json -o "$tmp/plugin.schema.json"
       curl -fsSL https://agent-plugins.org/schemas/1.0.0/mcp.schema.json -o "$tmp/mcp.schema.json"
       npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s "$tmp/plugin.schema.json" -d plugins/layer/plugin.json
-      npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s "$tmp/mcp.schema.json" -d plugins/layer/mcp.json
+      # OpenAI requires extensions["com.openai"].auth on each server entry, which the
+      # Agent Plugins 1.0.0 schema does not yet allow; validate everything else.
+      node -e 'const m=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const s of Object.values(m.mcpServers))delete s.extensions;console.log(JSON.stringify(m))' plugins/layer/mcp.json > "$tmp/mcp.json"
+      npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s "$tmp/mcp.schema.json" -d "$tmp/mcp.json"
       claude plugin validate plugins/layer --strict
       claude plugin validate . --strict
 

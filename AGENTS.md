@@ -107,7 +107,7 @@ Every tool name, parameter, and limit must be verifiable from a public surface:
 - [Tool reference](https://layer.ai/docs/mcp/tools) — the creative server's documented tools
 - [MCP manifest](https://layer.ai/.well-known/mcp) — both servers, every tool, machine-readable
 - [Setup](https://layer.ai/docs/mcp/setup) — endpoints, transport, auth
-- `get_instructions`, `get_forge_instructions`, `get_workflow_instructions` — the server's own
+- `get_instructions`, `get_model_run_guide`, `get_workflow_instructions` — the server's own
   guidance, which is what a connected agent actually receives
 
 Anything asserted that appears in none of these is a guess, even when it happens to be right.
@@ -116,9 +116,9 @@ Anything asserted that appears in none of these is a guess, even when it happens
 
 Layer's catalogue is workspace-gated and it churns. A `base_model_id` named today is renamed,
 superseded, or simply not enabled for the reader's workspace within a quarter, and the failure mode
-is `MODEL_NOT_FOUND`. Discover instead: `list_base_models` with a `filter.use_case` plus any required
+is `MODEL_NOT_FOUND`. Discover instead: `list_models` with a `filter.use_case` plus any required
 `filter.capabilities`, and take the first result, because the default `sort` is Layer's curated
-recommendation order. Then `get_base_model` for the per-model contract, since some models require a
+recommendation order. Then `get_model` for the per-model contract, since some models require a
 trigger word in the prompt.
 
 A filter that returns nothing is too narrow. Loosen it. Never invent a model to fill the gap.
@@ -129,11 +129,11 @@ outright, and say in the body why the name is fixed, so the next author does not
 oversight.
 
 Model **family** names in prose ("Kling and Minimax disagree about camera direction") are fine and
-often necessary. An id passed to `execute_forge` is not.
+often necessary. An id passed to `run_model` is not.
 
 ### Estimate before execute, always
 
-`estimate_forge_price` and `estimate_workflow_price` cost nothing and return the price and the
+`estimate_model_run_price` and `estimate_workflow_price` cost nothing and return the price and the
 resulting balance together, so a separate `get_workspace` call is unnecessary. Above **20 CUs** the
 agent asks the user and waits for an explicit yes. The server states that threshold and states that
 it is not negotiable, so no skill here may raise it, and none may let a user raise it for a session.
@@ -143,7 +143,7 @@ mean the run is free, and a skill must never present it as headroom.
 
 ### Poll at the returned interval
 
-`execute_forge` and `execute_workflow` return `poll_interval_seconds`, typically 10. Poll at that
+`run_model` and `run_workflow` return `poll_interval_seconds`, typically 10. Poll at that
 value. Never a fixed sleep, never a tighter loop.
 
 ### Uploads
@@ -155,7 +155,7 @@ directly, so re-uploading a generated asset is always a mistake.
 
 ### Report degradation
 
-`estimate_forge_price`, `execute_forge` and `get_forge_run` all return `reference_set_contributions`,
+`estimate_model_run_price`, `run_model` and `get_model_run` all return `reference_set_contributions`,
 `reference_sets_degraded` and `reference_sets_warning`. Degradation is quiet: the run still succeeds
 and still costs Creative Units. When a set did not apply, say which and why. Never report a degraded
 set as applied.

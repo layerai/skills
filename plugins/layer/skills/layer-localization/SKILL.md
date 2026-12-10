@@ -35,8 +35,8 @@ gap.
 | Change words baked into an image      | `use_case: "edit_text"`                                                     |
 | Exact text per language on clean art  | `render_text`, then `compose_image` (`layer-typography`)                    |
 
-Every route is a `list_base_models` filter except the last, which is two deterministic tools that
-spend no Creative Units. Read `get_base_model` on the chosen model before the first run: the
+Every route is a `list_models` filter except the last, which is two deterministic tools that
+spend no Creative Units. Read `get_model` on the chosen model before the first run: the
 language lists, presets and behaviour below live in its capabilities.
 
 ## Plan the matrix first
@@ -66,7 +66,7 @@ matters more than voice quality:
   these for an on-screen presenter, never for a clip that must keep its length.
 
 The tool schema currently names ElevenLabs Dubbing for the first behaviour and HeyGen models for the
-second; confirm with `get_base_model`, since the catalogue changes.
+second; confirm with `get_model`, since the catalogue changes.
 
 **Text to speech** suits a fresh voice-over from a translated script. Leave `speech_language` unset
 and the model guesses from the text; set it when lines are short or full of names and loanwords,
@@ -85,8 +85,8 @@ Filter for `use_case: "video_subtitle"`. Spell `subtitle_preset` exactly as one 
 listed under `subtitle_dynamic_presets` animate word by word and bill at a higher rate, so pass the
 same preset to the estimate. `subtitle_alignment`, `subtitle_color` and `subtitle_secondary_color`
 apply only where the capabilities report them. The schema takes no caption text, so caption each
-language's dub rather than the master, and confirm in `get_base_model` that the model captions that
-language. For a dub or caption run, attach the source video in the guidance slot `get_base_model`
+language's dub rather than the master, and confirm in `get_model` that the model captions that
+language. For a dub or caption run, attach the source video in the guidance slot `get_model`
 lists for the model; do not assume one.
 
 Burned-in captions make one file per language, so keep the master without captions. Move captions to the
@@ -121,12 +121,12 @@ plate (an `erase_object` or `inpainting` model) and letter the plate per languag
 
 1. Matrix: trailer and end card masters by `de`, `ja`, `pt`. Ask whether Portuguese means Brazil,
    and for approved translations of the end card's two lines.
-2. `list_base_models` with `use_case: "dub_video"`; `get_base_model` on candidates. The trailer must
+2. `list_models` with `use_case: "dub_video"`; `get_model` on candidates. The trailer must
    stay 15 seconds, so pick one that keeps picture and length, and confirm all three codes are in its
    `dub_languages`.
 3. Estimate all three dubs with the trailer attached. The end cards need no estimate: they are deterministic.
    Present the total; above 20 CUs wait for an explicit yes.
-4. `execute_forge` per language with `target_language`; poll each with `get_forge_run` at
+4. `run_model` per language with `target_language`; poll each with `get_model_run` at
    `poll_interval_seconds`. Watch each dub against the picture.
 5. End card: the master has no text, so `render_text` each language into one shared box, the
    Japanese with a family that covers kana and kanji, then `compose_image` onto the master.

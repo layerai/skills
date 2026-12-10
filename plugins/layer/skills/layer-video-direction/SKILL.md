@@ -25,15 +25,15 @@ gap.
 
 | Want                                     | Route                                                                                 |
 | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| A standard camera move                   | `video_effects: [{type, weight}]`, where `get_base_model` lists the type              |
+| A standard camera move                   | `video_effects: [{type, weight}]`, where `get_model` lists the type                   |
 | A camera that must not move              | `video_effects: [{type: "STATIC"}]` if offered, and "locked-off camera" in the prompt |
 | A named cinematic technique              | `list_reference_sets` with `filter.category`, passed as `reference_sets`              |
 | An exact clip length                     | `duration_seconds`, on a model filtered with `capabilities: {fixed_duration: true}`   |
-| Models that take structured camera moves | `list_base_models` with `capabilities: {video_effects: true}`                         |
+| Models that take structured camera moves | `list_models` with `capabilities: {video_effects: true}`                              |
 
 `video_effects` types are uppercase: `GENERAL`, `ORBIT_360`, `DOLLY_IN`, `DOLLY_OUT`, `ZOOM_IN`,
 `ZOOM_OUT`, `CRANE_UP`, `CRANE_DOWN`, `TILT_UP`, `TILT_DOWN`, `STATIC`, `FPV_DRONE`, `HYPERLAPSE`,
-`HANDHELD`. Support is per model, so read `get_base_model` before choosing one. `weight` runs 0 to
+`HANDHELD`. Support is per model, so read `get_model` before choosing one. `weight` runs 0 to
 100; leave it unset for the model's default strength and lower it when the move overwhelms the
 subject.
 
@@ -104,19 +104,19 @@ turns". Emotion words alone ("she looks scared") produce a held expression, not 
 "A 5-second hero shot of our mech for the trailer: slow, imposing, a dolly zoom feel."
 
 1. The approved mech still has a `file_id`. No upload.
-2. `list_base_models` with `filter.use_case: "image_to_video"` and
-   `filter.capabilities: {fixed_duration: true}`. Take the first result; `get_base_model` for its
+2. `list_models` with `filter.use_case: "image_to_video"` and
+   `filter.capabilities: {fixed_duration: true}`. Take the first result; `get_model` for its
    `video_effects` types and durations.
 3. `list_reference_sets` with `filter.category: "camera_movement"` and `filter.fulltext` for the
    technique the user named. Show the user the match before using it.
 4. Prompt: "Low angle, wide lens. The mech stands still for the first second, then its head turns
    slowly toward the camera and its visor lights up. Hard low backlight, dust in the air."
-5. `estimate_forge_price` with the still as `{file_id, type: "first_frame"}`,
+5. `estimate_model_run_price` with the still as `{file_id, type: "first_frame"}`,
    `duration_seconds: 5`, and `reference_sets: [{set_id}]`. Read the contribution report: if the set
    is degraded on this model, re-estimate without `base_model_id` so the server picks one that applies
    it, or fall back to the closest `video_effects` type. Above 20 CUs, ask and wait for an explicit
    yes.
-6. Execute, poll `get_forge_run` at `poll_interval_seconds`, and report whether the set applied.
+6. Execute, poll `get_model_run` at `poll_interval_seconds`, and report whether the set applied.
 
 ## Common mistakes
 

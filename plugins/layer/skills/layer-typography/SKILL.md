@@ -32,7 +32,7 @@ gap.
 | ------------------------------------------ | -------------------------------------------------------------------- |
 | Exact copy, brand font, editable later     | `render_text`, then `compose_image` over the art                     |
 | Lettering that is part of the illustration | A generation (`layer-image`)                                         |
-| Change words already baked into an image   | `list_base_models` with `filter.use_case: "edit_text"`               |
+| Change words already baked into an image   | `list_models` with `filter.use_case: "edit_text"`                    |
 | Brand font on the user's disk              | `request_file_upload_url`, then pass the `file_id` as `font_file_id` |
 | Brand font at a public URL                 | `upload_file`                                                        |
 | No font file                               | `font_family`: a standard font or a Google Fonts family name         |
@@ -89,7 +89,7 @@ first layer's image size, so put the art first and the canvas matches it.
 
 ## Changing text already in an image
 
-When the words are baked into existing art, filter `list_base_models` for `use_case: "edit_text"`,
+When the words are baked into existing art, filter `list_models` for `use_case: "edit_text"`,
 take the first result, and quote the exact replacement string in the prompt. Check the output letter
 by letter. If it misspells twice, remove the old text to a clean plate instead (an `erase_object` or
 `inpainting` model), then letter the plate with `render_text` and `compose_image`.

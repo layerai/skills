@@ -56,19 +56,19 @@
             {
               "description": "Recommends models for a modality",
               "prompt": "Which Layer models are best for pixel-art sprites?",
-              "tools_triggered": "list_base_models",
+              "tools_triggered": "list_models",
               "expected_behavior": "Returns a short list of recommended image models with a one-line reason for each."
             },
             {
               "description": "Estimates cost without generating",
               "prompt": "How many creative units would a 1024x1024 image of a medieval castle cost?",
-              "tools_triggered": "estimate_forge_price",
+              "tools_triggered": "estimate_model_run_price",
               "expected_behavior": "Reports the creative-unit estimate and does not start a generation."
             },
             {
               "description": "Generates an image after showing the cost",
               "prompt": "Generate a 1024x1024 image of a cartoon treasure chest in my default project.",
-              "tools_triggered": "estimate_forge_price, execute_forge, get_forge_run",
+              "tools_triggered": "estimate_model_run_price, run_model, get_model_run",
               "expected_behavior": "States the creative-unit cost, runs the generation, polls until it finishes, and returns the resulting image."
             },
             {

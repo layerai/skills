@@ -90,7 +90,7 @@ grid, palette, and hard edges still applies.
 
 "A 32x32 walk cycle for our knight sprite."
 
-1. Generate the contact pose. `list_base_models` with `filter.use_case: "text_to_image"`, take the
+1. Generate the contact pose. `list_models` with `filter.use_case: "text_to_image"`, take the
    first result, then prompt: "32x32 pixel art sprite of an armoured knight, side view, contact pose
    with left foot forward, limited 16-colour palette, 16-bit era shading, hard-edged pixels, no
    anti-aliasing, no blur, no gradients, isolated on transparent background."

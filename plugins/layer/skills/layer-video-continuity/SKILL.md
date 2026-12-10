@@ -26,15 +26,15 @@ gap.
 
 ## Quick reference
 
-| Need                                 | Route                                                                                         |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Shot N+1 starts where shot N ended   | Shot N's video `file_id` in the `first_frame` slot with `video_frame: "last"`                 |
-| A frame at an exact time             | `video_frame_seconds` on the same guidance entry; it overrides `video_frame`                  |
-| Same character in every shot         | `element_frontal_image`, `element_reference_image` or `element_video` guidance files          |
-| Match the motion of an existing clip | `reference_video`                                                                             |
-| Models that accept all of the above  | `list_base_models` with `filter.guidance_file_types` listing every type the sequence will use |
-| What a slot accepts, and its limits  | `get_base_model` on the chosen model                                                          |
-| Explore the whole sequence cheaply   | `draft: true` on every shot, complete only the keepers                                        |
+| Need                                 | Route                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Shot N+1 starts where shot N ended   | Shot N's video `file_id` in the `first_frame` slot with `video_frame: "last"`            |
+| A frame at an exact time             | `video_frame_seconds` on the same guidance entry; it overrides `video_frame`             |
+| Same character in every shot         | `element_frontal_image`, `element_reference_image` or `element_video` guidance files     |
+| Match the motion of an existing clip | `reference_video`                                                                        |
+| Models that accept all of the above  | `list_models` with `filter.guidance_file_types` listing every type the sequence will use |
+| What a slot accepts, and its limits  | `get_model` on the chosen model                                                          |
+| Explore the whole sequence cheaply   | `draft: true` on every shot, complete only the keepers                                   |
 
 A guidance entry is `{file_id, type}` plus optional `video_frame`, `video_frame_seconds` and
 `weight`. A video placed in an image slot (`first_frame`, `last_frame`, `reference_image`,
@@ -43,14 +43,14 @@ start a shot on the previous shot's ending you must say so: `video_frame: "last"
 
 ## Pick a model by what it accepts
 
-Continuity is a capability question before it is a prompt question. Ask `list_base_models` for
+Continuity is a capability question before it is a prompt question. Ask `list_models` for
 `filter.use_case: "image_to_video"` and `filter.guidance_file_types` set to every slot the sequence
 needs, for example `["first_frame", "element_frontal_image"]`. Every listed type must be accepted,
 so an empty result means the combination is too ambitious: drop the least important slot rather than
 inventing a model. Families such as Seedance, Kling or Veo differ in what they take, which is why the
 filter, not the family name, decides.
 
-Then `get_base_model` on the first result. It gives each slot's file and length limits and the
+Then `get_model` on the first result. It gives each slot's file and length limits and the
 family's own prompt guide, which is the right phrasing for that model. Use one model for the whole
 sequence: two families render the same element differently, and the cut shows it.
 
@@ -78,8 +78,8 @@ From the storyboard, write one line per shot before generating anything:
 
 ## Draft the whole sequence first
 
-Where `get_base_model` reports `capabilities.draft`, render every shot with `draft: true`, review the
-sequence as a cut, then complete only the shots you keep. A completion is a second `execute_forge`
+Where `get_model` reports `capabilities.draft`, render every shot with `draft: true`, review the
+sequence as a cut, then complete only the shots you keep. A completion is a second `run_model`
 with `base_model_id` set to the draft's `draft.completion_base_model_id`, `batch_size: 1`, and the
 draft's `file_id` as a guidance file of type `draft.completion_guidance_type`, with no prompt: it
 keeps the draft's prompt, motion and length. Estimate a completion with the completion model and the
@@ -96,9 +96,9 @@ Set length with `duration_seconds`.
 her sword."
 
 1. The approved knight design and front view already have `file_id` values. No upload.
-2. `list_base_models` with `filter.use_case: "image_to_video"` and
+2. `list_models` with `filter.use_case: "image_to_video"` and
    `filter.guidance_file_types: ["first_frame", "element_frontal_image", "element_reference_image"]`.
-   Take the first result; `get_base_model` for slot limits, durations, `capabilities.draft` and the
+   Take the first result; `get_model` for slot limits, durations, `capabilities.draft` and the
    prompt guide.
 3. Shot list: (1) wide, knight walks left to right toward the gate; (2) continuous, she pushes it
    open, chained; (3) new angle, the dragon lifts its head, from an approved dragon still, no knight

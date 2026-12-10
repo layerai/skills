@@ -17,14 +17,14 @@ prompt does not make the edges meet; the flag does. It works on any image genera
 model, in one of two ways:
 
 - **Native.** A model whose capabilities report `native_tileability` generates the wrap itself. Find
-  one with `list_base_models` and `filter.capabilities: {tileability: true}` (an object of booleans,
+  one with `list_models` and `filter.capabilities: {tileability: true}` (an object of booleans,
   not a list of names). Such a model then takes no LoRA style, so a trained reference set is not
   applied to it.
 - **Joined afterwards.** Any other model has its edges joined after generation, as `tile_texture`
   decides: `ORGANIC` (grass, sand, moss, water, rubble) and `PIXEL` (pixel art, also snapped to its
   own grid and palette) are cut together at no cost. `STRUCTURED` (bricks, planks, panels), or
   leaving it unset, repaints the edges in a separately billed run, so pass the same `tile_texture`
-  to `estimate_forge_price`.
+  to `estimate_model_run_price`.
 
 Upscales, layered outputs and vector outputs are never joined, so set `tileability` on the
 generation, not on a later pass. Everything else on this page is secondary to getting the flag right.
@@ -71,7 +71,7 @@ uniformity language rather than an edit, since removing the feature locally rein
 
 A texture for a lit engine scene usually needs more than colour. Where a model declares PBR or
 material outputs, take them in the same run rather than deriving normals from the colour map
-afterwards, which produces flat-looking surfaces. `get_base_model` is the authority on what a given
+afterwards, which produces flat-looking surfaces. `get_model` is the authority on what a given
 model returns.
 
 Pixel-art tiles carry these rules plus their own: see `layer-pixel-art`. Isometric and hex game tiles
@@ -82,10 +82,10 @@ textures to an engine as a tileset, `export_tileset` accepts tileable textures o
 
 "A seamless mossy stone floor for our dungeon."
 
-1. `list_base_models` with `filter.use_case: "text_to_image"` and
+1. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {tileability: true, square: true}`. Take the first result: it wraps
    natively, so no join is needed.
-2. `get_base_model`, for the material outputs it offers.
+2. `get_model`, for the material outputs it offers.
 3. Prompt: "Seamless tileable texture of worn dungeon flagstones with moss in the joints, covering
    roughly 2 metres square with about eight stones across. Even diffuse flat lighting, no directional
    shadows, no cast shadows. Uniform distribution of wear and moss across the whole tile, no focal

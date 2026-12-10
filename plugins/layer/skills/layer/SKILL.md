@@ -16,9 +16,9 @@ task actually needs, and what makes the output usable rather than merely produce
 Connecting a client, authentication, and the REST equivalent of all of this are covered by Layer's
 published `layer-connect-mcp` and `layer-generate-assets` skills. The server is
 `https://mcp.app.layer.ai/mcp` over streamable HTTP with OAuth. Call `get_instructions` once per
-session before the first generation, and `get_forge_instructions` before the first forge run.
+session before the first generation, and `get_model_run_guide` before the first model run.
 
-Two ways to generate. **Forge** runs one model directly with full parameter control, and is the
+Two ways to generate. A **model run** calls one model directly with full parameter control, and is the
 default. **Workflows** run a multi-step Blueprint pipeline a studio has already built; reach for one
 when the user names it or when a repeatable pipeline exists for the task. See `layer-workflows`.
 
@@ -27,12 +27,12 @@ when the user names it or when a repeatable pipeline exists for the task. See `l
 | Step   | Tool                                      | What matters                                                                                               |
 | ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Scope  | `list_workspaces`                         | Most tools need a `workspace_id`. Ask which one if the user has several, or take the most recently active. |
-| Choose | `list_base_models`                        | Pass `filter.use_case`, take the first result: the default `sort` is Layer's curated order.                |
-| Check  | `get_base_model`                          | Per-model contract. Some models require a trigger word in the prompt.                                      |
+| Choose | `list_models`                             | Pass `filter.use_case`, take the first result: the default `sort` is Layer's curated order.                |
+| Check  | `get_model`                               | Per-model contract. Some models require a trigger word in the prompt.                                      |
 | Upload | `request_file_upload_url` / `upload_file` | Before generating, never after.                                                                            |
-| Price  | `estimate_forge_price`                    | Free. Returns price and resulting balance together.                                                        |
-| Run    | `execute_forge`                           | Returns `inference_id` and `poll_interval_seconds`.                                                        |
-| Poll   | `get_forge_run`                           | At the returned interval, typically 10s.                                                                   |
+| Price  | `estimate_model_run_price`                | Free. Returns price and resulting balance together.                                                        |
+| Run    | `run_model`                               | Returns `inference_id` and `poll_interval_seconds`.                                                        |
+| Poll   | `get_model_run`                           | At the returned interval, typically 10s.                                                                   |
 
 ## Choosing a model
 
@@ -76,13 +76,13 @@ mean the run is free, and it is never headroom to skip the confirmation.
 A user wants four hand-painted isometric building sprites.
 
 1. `list_workspaces`, take the workspace id.
-2. `list_base_models` with `filter.use_case: "text_to_image"`. Take the first result.
-3. `get_base_model` on it, to see whether it wants a trigger word and which aspect ratios it accepts.
-4. `estimate_forge_price` with that `base_model_id`, the prompt, and `batch_size: 4`. It returns
+2. `list_models` with `filter.use_case: "text_to_image"`. Take the first result.
+3. `get_model` on it, to see whether it wants a trigger word and which aspect ratios it accepts.
+4. `estimate_model_run_price` with that `base_model_id`, the prompt, and `batch_size: 4`. It returns
    7 CUs against a balance of 900, so it is under the gate and no confirmation is needed.
-5. `execute_forge` with the same arguments plus a `session_name`, so the four sprites group together
+5. `run_model` with the same arguments plus a `session_name`, so the four sprites group together
    in the Layer app.
-6. `get_forge_run` with the returned `inference_id` every `poll_interval_seconds` until `COMPLETE`,
+6. `get_model_run` with the returned `inference_id` every `poll_interval_seconds` until `COMPLETE`,
    then present the asset URLs.
 
 `batch_size` runs 1 to 16 and defaults to 4. It produces variations of one prompt. Four different
@@ -145,7 +145,7 @@ gap.
 ## Errors
 
 `UNAUTHENTICATED` means the OAuth flow was never completed, so send the user to their MCP client
-settings. `MODEL_NOT_FOUND` means re-discover with `list_base_models`, never guess again.
+settings. `MODEL_NOT_FOUND` means re-discover with `list_models`, never guess again.
 `INSUFFICIENT_BALANCE` means direct the user to the Layer app to buy credits. `RATE_LIMITED` means
 the per-user generation limit, so wait the `Retry-After` interval and retry; never cancel a
 user's run to make room. `FEATURE_DISABLED` means the

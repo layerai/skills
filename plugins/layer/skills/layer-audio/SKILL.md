@@ -94,12 +94,12 @@ four-minute take costs the whole take.
 
 "We need a sword-unsheathe effect for the inventory screen."
 
-1. `list_base_models` with `filter.use_case: "sound_effects"`. Take the first result, then
-   `get_base_model` for its length and format fields.
+1. `list_models` with `filter.use_case: "sound_effects"`. Take the first result, then
+   `get_model` for its length and format fields.
 2. Prompt the event: "Single steel longsword drawn from a leather scabbard, fast, bright metallic
    ring with a short decay. Dry, close-mic'd, isolated, no room reverb, no ambience, no music. Under
    one second."
-3. `estimate_forge_price`, then execute with `batch_size` high enough to choose from, since audio
+3. `estimate_model_run_price`, then execute with `batch_size` high enough to choose from, since audio
    runs are cheap and the take-to-take variation is large.
 4. Poll at `poll_interval_seconds`, then audition the results before delivering rather than passing
    on the first file.

@@ -25,7 +25,7 @@ gap.
 | Deliverable             | How                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | Environment concept art | `text_to_image`; name camera height and depth tiers                                                     |
-| Parallax background     | Generate one scene, then `execute_forge` with `parallax` on an `inpainting` or `erase_object` model     |
+| Parallax background     | Generate one scene, then `run_model` with `parallax` on an `inpainting` or `erase_object` model         |
 | Parallax for an engine  | `export_parallax` on the split's output, engine `GODOT`, `UNITY` or `JSON`                              |
 | 360 skybox              | `use_case: "create_skybox"` with `projection: "EQUIRECTANGULAR"`                                        |
 | World                   | `use_case: "text_to_world"` or `"image_to_world"`; iterate with `draft: true` where the model offers it |
@@ -42,8 +42,8 @@ common note on generated game backgrounds is that they are too busy to read char
 Do not generate parallax layers one at a time. Separate runs never share a horizon, a light, or a
 vanishing point, and `export_parallax` refuses them: it takes only the output of a parallax split.
 
-The split is one `execute_forge` run with the finished scene as `init_image` and `parallax` set, on a
-model found with `list_base_models` and `filter.use_case: "inpainting"` or `"erase_object"`. That
+The split is one `run_model` run with the finished scene as `init_image` and `parallax` set, on a
+model found with `list_models` and `filter.use_case: "inpainting"` or `"erase_object"`. That
 model fills in what each nearer layer hides. Given no prompt, an inpainting model is told to continue
 the scenery, which is usually what you want.
 
@@ -80,14 +80,14 @@ The split can only separate what the scene already separates. Prompt the source 
 A skybox is a 2:1 equirectangular panorama whose left and right edges meet and whose poles settle.
 Find a model with `filter.use_case: "create_skybox"` and pass `projection: "EQUIRECTANGULAR"`. Do not
 also set `tileability`; the projection already makes the wrap. Leave `width` and `height` unset to get
-the model's largest 2:1 preset, or use one of the presets `get_base_model` lists. Prompt the sky and
+the model's largest 2:1 preset, or use one of the presets `get_model` lists. Prompt the sky and
 the horizon, not a subject: anything framed as a focal point is stretched across the poles.
 
 ## Worlds
 
 A world is its own modality, found with `filter.use_case: "text_to_world"` or `"image_to_world"`.
-Where `get_base_model` reports `capabilities.draft`, iterate on cheap drafts with `draft: true`, then
-complete only the one you keep: `execute_forge` with `base_model_id` set to the draft's
+Where `get_model` reports `capabilities.draft`, iterate on cheap drafts with `draft: true`, then
+complete only the one you keep: `run_model` with `base_model_id` set to the draft's
 `draft.completion_base_model_id`, `batch_size: 1`, and the draft's `file_id` as a guidance file of
 type `draft_world`, with no prompt. The completion keeps the draft's scene, has a flat price, and can
 happen once. Check `draft.status` first: an `EXPIRED` draft must be generated again.
@@ -96,18 +96,18 @@ happen once. Check `draft.status` first: an `EXPIRED` draft must be generated ag
 
 "A looping four-layer forest background for our Godot platformer."
 
-1. `list_base_models` with `filter.use_case: "text_to_image"` and
+1. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {landscape_16_9: true}` (an object of booleans). Take the first result.
 2. Prompt the source: "Side-on view of a misty pine forest for a 2D platformer background, wide
    landscape. Four distinct depth bands with clear space between them: pale sky, distant blue
    mountains, a midground of pine trunks, a sparse dark foreground of ferns along the bottom edge.
    Low contrast and muted greens in the middle band where characters run. No buildings, no single
    landmark." Estimate, execute with `batch_size: 4`, poll at `poll_interval_seconds`, pick one.
-3. `list_base_models` with `filter.use_case: "inpainting"`. Take the first result.
-4. `estimate_forge_price` with that model, the chosen scene's `file_id` as `init_image`,
+3. `list_models` with `filter.use_case: "inpainting"`. Take the first result.
+4. `estimate_model_run_price` with that model, the chosen scene's `file_id` as `init_image`,
    `batch_size: 1`, no prompt, and `parallax: {layers: 4, loop: true}`. The estimate prices the
    per-layer runs and the loop heals together. Above 20 CUs, show the price and wait for an explicit yes.
-5. `execute_forge` with the same input; poll at `poll_interval_seconds`. Report any degraded
+5. `run_model` with the same input; poll at `poll_interval_seconds`. Report any degraded
    reference set.
 6. `export_parallax` with the PSD's `file_id`, `engine: "GODOT"`, and a `name`. Hand back the zip
    link and point the user at its README.

@@ -8,8 +8,8 @@ license: MIT
 
 ## Overview
 
-The loop is the one the `layer` skill teaches: `list_base_models` with
-`filter.use_case: "text_to_image"`, `get_base_model`, estimate, execute, poll. What separates a
+The loop is the one the `layer` skill teaches: `list_models` with
+`filter.use_case: "text_to_image"`, `get_model`, estimate, execute, poll. What separates a
 usable image from a near miss is the prompt and the per-model contract, not the model choice, which
 the curated ranking already handles.
 
@@ -44,7 +44,7 @@ model weights the whole string and dilutes the parts you cared about.
 
 Aspect ratio and resolution are per-model contracts. Two models that both do text-to-image disagree
 about whether they take an aspect ratio string, explicit width and height, or a fixed set of named
-sizes, so read `get_base_model` rather than reusing the shape that worked last time.
+sizes, so read `get_model` rather than reusing the shape that worked last time.
 
 When the deliverable has a fixed ratio, filter for it. `filter.capabilities` is an object of
 booleans, not a list of names, so it is `{portrait_9_16: true}`: `square`, `portrait_9_16`,
@@ -85,14 +85,14 @@ also what makes it editable and localisable later.
 
 "Key art for our roguelike, 16:9, for the Steam page."
 
-1. `list_base_models` with `filter.use_case: "text_to_image"` and
+1. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {landscape_16_9: true}`. Take the first result.
-2. `get_base_model`, which reports the sizing fields it accepts and whether it needs a trigger word.
+2. `get_model`, which reports the sizing fields it accepts and whether it needs a trigger word.
 3. Compose against the six points above: "Hooded rogue mid-leap over a collapsing stone bridge, seen
    three-quarter from below, hand-painted semi-realism, hard moonlight from the upper left with cold
    blue rim light, warm torchlight pooling below, muted slate and amber, storm-lit ruins receding
    into fog behind."
-4. `estimate_forge_price` with `batch_size: 4`, to see four compositions of one idea.
+4. `estimate_model_run_price` with `batch_size: 4`, to see four compositions of one idea.
 5. Under 20 CUs, so execute, then poll at `poll_interval_seconds`.
 6. Present all four. Pick one, hold its seed, and iterate one clause at a time.
 
@@ -101,7 +101,7 @@ also what makes it editable and localisable later.
 - Omitting shot and framing, then rerolling the same prompt hoping for a different crop.
 - Describing a reference image in words instead of uploading it.
 - Sending `negative_prompt` to a model that does not declare the capability.
-- Reusing the sizing fields from a different model rather than reading `get_base_model`.
+- Reusing the sizing fields from a different model rather than reading `get_model`.
 - Using `batch_size` for N different assets. It makes variations of one prompt.
 - Chasing readable text through a sixth reroll instead of compositing it.
 - Stacking five style adjectives, which averages them into none of them.

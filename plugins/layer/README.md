@@ -25,13 +25,13 @@ Layer's subprocessors are listed at
 
 ## Capabilities
 
-- **Generate** images, 3D, video, and audio with Forge and multi-step workflows.
+- **Generate** images, 3D, video, and audio with single-model runs and multi-step workflows.
 - **Estimate** the creative-unit (CU) cost of any generation before running it.
 - **Browse** base models across every modality.
 - **Train** styles from reference sets.
 - **Manage** workspaces, projects, runs, and file uploads.
 
-The server also ships instruction tools (`get_instructions`, `get_forge_instructions`,
+The server also ships instruction tools (`get_instructions`, `get_model_run_guide`,
 `get_workflow_instructions`) that give your agent current usage guidance at runtime.
 
 ## Install

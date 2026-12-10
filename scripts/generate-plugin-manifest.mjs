@@ -65,7 +65,8 @@ const openaiMarketplace = {
 };
 
 // Claude names the Agent Plugins `streamable-http` transport `http`, and drops a
-// remote server that has no type.
+// remote server that has no type. `extensions` carries vendor settings (OpenAI's auth
+// declaration) that Claude does not read, so it stays out of .mcp.json.
 const CLAUDE_SERVER_TYPES = { "streamable-http": "http", sse: "sse" };
 const claudeMcp = {
   mcpServers: Object.fromEntries(
@@ -73,7 +74,8 @@ const claudeMcp = {
       const type = CLAUDE_SERVER_TYPES[server.type];
       if (!type)
         throw new Error(`mcp.json: server "${name}" has no Claude type for "${server.type}"`);
-      return [name, { ...server, type }];
+      const { extensions: _vendor, ...rest } = server;
+      return [name, { ...rest, type }];
     })
   )
 };

@@ -3,7 +3,18 @@
   "mcpServers": {
     "layer": {
       "type": "streamable-http",
-      "url": "https://mcp.app.layer.ai/mcp"
+      "url": "https://mcp.app.layer.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.app.layer.ai/api/oauth/authorize",
+            "tokenUrl": "https://api.app.layer.ai/api/oauth/token",
+            "registrationUrl": "https://api.app.layer.ai/api/oauth/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
     }
   }
 }

@@ -48,7 +48,7 @@ The engine target changes the request, so state it rather than accepting default
 - **Surfaces**: `pbr_materials` and `include_textures` when the asset goes into a lit scene. Without
   them you get geometry and a flat surface, which reads as broken in an engine.
 
-The per-model inference schema is the authority on which of these apply, so read `get_base_model`
+The per-model inference schema is the authority on which of these apply, so read `get_model`
 before composing the run.
 
 ## Describing geometry
@@ -78,10 +78,10 @@ those are more reliable than describing the motion in prose.
 "Turn this approved prop concept into a game-ready mesh for mobile."
 
 1. The concept exists from an earlier image run and already carries a `file_id`.
-2. `list_base_models` with `filter.use_case: "image_to_3d"` and
+2. `list_models` with `filter.use_case: "image_to_3d"` and
    `filter.capabilities: {textures: true}` (an object of booleans, not a list of names).
-   Take the first result, then `get_base_model` for the fields it accepts.
-3. `estimate_forge_price` with the concept as `image_to_3d` input, `pbr_materials` and
+   Take the first result, then `get_model` for the fields it accepts.
+3. `estimate_model_run_price` with the concept as `image_to_3d` input, `pbr_materials` and
    `include_textures` on, `quad_mesh` off for a static prop, and a `face_limit` matched to mobile. 3D
    runs are expensive, so expect this to clear 20 CUs and ask before proceeding.
 4. Execute, poll at `poll_interval_seconds`.

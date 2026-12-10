@@ -8,7 +8,7 @@ CI builds and validates the plugin. Listing it in a directory and every OpenAI r
    changes, and OpenAI rejects a submission that reuses a version.
 2. Update `extensions["com.openai"].publication.release_notes` in `plugins/layer/plugin.json`.
 3. `task check`, commit, and merge to `main`.
-4. Download the `layer-<version>.zip` artifact from the Plugin workflow run on `main` and upload
+4. Download the `layer-ai-<version>.zip` artifact from the Plugin workflow run on `main` and upload
    it to OpenAI as is, or build it locally with `task package`.
 
 ## Anthropic: Claude plugin directory
@@ -45,7 +45,7 @@ One-time prerequisites:
 
 First submission:
 
-1. Go to <https://platform.openai.com/plugins> and upload `dist/layer-<version>.zip`. Choose **With
+1. Go to <https://platform.openai.com/plugins> and upload `dist/layer-ai-<version>.zip`. Choose **With
    MCP**, never **Skills only**: an MCP server can't be added to a skills-only plugin later.
 2. In the MCPs tab, enter `https://mcp.app.layer.ai/mcp`. The portal shows a domain-verification
    token and ChatGPT's OAuth client metadata URL. Both have to be registered on Layer's side before

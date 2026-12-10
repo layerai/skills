@@ -42,7 +42,7 @@ Name three things, in this order:
 3. **Rate**: slow, deliberate, sudden, gradual over the full clip. Models otherwise pick a middling
    pace that reads as neither.
 
-Model families disagree about conventions, so read `get_base_model` for the one you picked rather
+Model families disagree about conventions, so read `get_model` for the one you picked rather
 than reusing phrasing that worked on another family. Where a model exposes structured
 `video_effects` (`[{type: "DOLLY_IN", weight}]`), prefer that over prose for the same move. Choosing
 moves, lens, light, technique presets and pacing is `layer-video-direction`.
@@ -66,8 +66,8 @@ retry; never cancel a run the user asked for to free a slot.
 
 ## Drafts before finals
 
-Where `get_base_model` reports `capabilities.draft`, iterate on drafts: `draft: true` renders a quick,
-low-cost take. Finish only the one you keep, with a second `execute_forge`: `base_model_id` set to the
+Where `get_model` reports `capabilities.draft`, iterate on drafts: `draft: true` renders a quick,
+low-cost take. Finish only the one you keep, with a second `run_model`: `base_model_id` set to the
 draft's `draft.completion_base_model_id`, `batch_size: 1`, the draft's `file_id` as a guidance file of
 type `draft.completion_guidance_type`, and no prompt or other generation parameters, since the
 completion keeps the draft's prompt, motion and length. The completion bills per second of the draft,
@@ -105,9 +105,9 @@ motion, such as a character walking out of frame, cannot loop.
 "Animate this approved character key frame into a 5-second idle loop."
 
 1. The frame exists from a previous run, so it already has a `file_id`.
-2. `list_base_models` with `filter.use_case: "image_to_video"` and
+2. `list_models` with `filter.use_case: "image_to_video"` and
    `filter.capabilities: {loop: true, fixed_duration: true}`, since this has to loop seamlessly and
-   land on five seconds. Take the first result, then `get_base_model` to see whether it accepts
+   land on five seconds. Take the first result, then `get_model` to see whether it accepts
    `last_frame` and structured `video_effects`.
 3. Prompt the motion only: "The character breathes slowly, cloak drifting in a light breeze, weight
    shifting subtly between feet. Locked-off camera. Gentle, continuous, no change in pose by the end

@@ -84,7 +84,7 @@ frame a run that does useful work anyway: background removal for alpha-blended e
 when the clip resolution is too low. Use `batch_size: 1`, since the default is four.
 
 Some frame-extraction models take an `init_video` and a `frame_extraction_location` instead;
-`get_base_model` says which inputs a model requires.
+`get_model` says which inputs a model requires.
 
 Frames from one locked-camera clip are already registered, so `pack_sprite_sheet` keeps them aligned:
 it centres each frame at its own scale in one cell size. Do not trim frames individually first, or
@@ -94,12 +94,12 @@ the effect will jitter.
 
 "A fireball impact for our top-down RPG, as an 8-frame flipbook."
 
-1. `list_base_models` with `filter.use_case: "text_to_image"`, first result. Prompt: "Game VFX, a
+1. `list_models` with `filter.use_case: "text_to_image"`, first result. Prompt: "Game VFX, a
    single fireball impact at the moment of burst, orange-white core, licking flames, flying embers,
    centred, entirely within frame, pure black background, no ground, no scenery, top-down view."
    Approve one.
-2. `list_base_models` with `filter.use_case: "image_to_video"` and
-   `filter.capabilities: {fixed_duration: true}`; `get_base_model` on the first result to see which
+2. `list_models` with `filter.use_case: "image_to_video"` and
+   `filter.capabilities: {fixed_duration: true}`; `get_model` on the first result to see which
    frame slots and `video_effects` it takes.
 3. Motion prompt with phases: "A small ember gathers for a quarter second, bursts outward fast, then
    flames and embers dissipate to nothing by the end. Locked-off camera, black background throughout."

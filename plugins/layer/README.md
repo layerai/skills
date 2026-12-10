@@ -1,9 +1,8 @@
 # Layer
 
-Bring [Layer](https://layer.ai), the platform for AI game-asset creation, into your agent.
-Generate 2D images, 3D meshes, video, and audio, browse a model-agnostic catalog (FLUX,
-Imagen, Recraft, Kling, Minimax, and more), train styles from reference sets, and run
-creative workflows, all through Layer's remote MCP server.
+Connect your [Layer](https://layer.ai) account to your agent. Generate images, 3D models,
+video, and audio with the models enabled in your workspace, train styles from reference sets,
+and run your saved workflows, all through Layer's remote MCP server.
 
 ## What's included
 
@@ -17,8 +16,7 @@ creative workflows, all through Layer's remote MCP server.
 ## Authentication
 
 Your client handles OAuth. There is no API key and no secret in this plugin. On first use,
-your client asks you to connect your Layer account. A free tier is available at
-[layer.ai](https://layer.ai).
+your client asks you to connect your Layer account.
 
 ## Privacy
 
@@ -27,13 +25,13 @@ Layer's subprocessors are listed at
 
 ## Capabilities
 
-- **Generate** images, 3D, video, and audio with Forge and multi-step workflows.
+- **Generate** images, 3D, video, and audio with single-model runs and multi-step workflows.
 - **Estimate** the creative-unit (CU) cost of any generation before running it.
 - **Browse** base models across every modality.
 - **Train** styles from reference sets.
 - **Manage** workspaces, projects, runs, and file uploads.
 
-The server also ships instruction tools (`get_instructions`, `get_forge_instructions`,
+The server also ships instruction tools (`get_instructions`, `get_model_run_guide`,
 `get_workflow_instructions`) that give your agent current usage guidance at runtime.
 
 ## Install

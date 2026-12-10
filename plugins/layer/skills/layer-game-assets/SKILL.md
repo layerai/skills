@@ -86,7 +86,7 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
 "Three shopkeeper NPCs matching our approved hero, delivered as sprites at one size."
 
 1. The approved hero already has a `file_id` from its original run.
-2. `list_base_models` with `filter.use_case: "text_to_image"` and
+2. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {image_editing: true}` (an object of booleans, not a list of names). Take
    the first result.
 3. One run per NPC. Each attaches the hero as `reference_image`, sets `remove_background: true` and
@@ -94,7 +94,7 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
    and silhouette first: "Village blacksmith shopkeeper NPC, broad and short, heavy leather apron,
    arms folded. Full body, three-quarter front view, neutral standing pose, same rendering, line
    weight and palette as the reference. Flat solid grey background."
-4. The three runs differ only in prompt, so one `estimate_forge_price` times three prices the job.
+4. The three runs differ only in prompt, so one `estimate_model_run_price` times three prices the job.
    Above 20 CUs, show the total and wait for an explicit yes.
 5. Execute, poll at `poll_interval_seconds`, and review the three side by side at in-game scale
    against the hero, not one at a time at full size.

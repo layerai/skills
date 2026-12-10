@@ -11,7 +11,7 @@ license: MIT
 A tile is only useful next to its neighbours. Two beautiful isometric houses drawn at slightly
 different angles, or standing on slightly different bases, will not sit on one map, and no prompt
 wording fixes that. Layer solves it with structure rather than description: `tile_grid` on
-`execute_forge` draws each tile over a blockout of a fixed grid, then cuts it out and fits it onto
+`run_model` draws each tile over a blockout of a fixed grid, then cuts it out and fits it onto
 that grid, so every tile in a set shares one projection and footprint.
 
 This skill covers tiles that stand on a grid (isometric diamonds, hexes, aligned top-down cells).
@@ -26,7 +26,7 @@ gap.
 
 | Need                               | Use                                                                                              |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| A model that draws onto the grid   | `list_base_models` with `filter.capabilities: {tile_grid: true}`, first hit                      |
+| A model that draws onto the grid   | `list_models` with `filter.capabilities: {tile_grid: true}`, first hit                           |
 | Isometric diamond tile             | `tile_grid.shape: "SQUARE"` (default), orientation `DIAMOND` (default)                           |
 | Top-down square map                | `shape: "SQUARE"`, `orientation: "ALIGNED"`                                                      |
 | Hex tile                           | `shape: "HEXAGON"`, `orientation: "POINTY_TOP"` (default) or `"FLAT_TOP"`                        |
@@ -97,8 +97,8 @@ pivot. For tiles delivered as standalone sprites of one size, `output_fit` with 
 "An isometric medieval village tileset for Godot: grass, dirt road and water ground tiles, a 2x2
 house from all four sides, and a 1x1 watchtower."
 
-1. `list_base_models` with `filter.use_case: "text_to_image"` and
-   `filter.capabilities: {tile_grid: true}`; take the first result, then `get_base_model` for any
+1. `list_models` with `filter.use_case: "text_to_image"` and
+   `filter.capabilities: {tile_grid: true}`; take the first result, then `get_model` for any
    trigger word.
 2. Fix the grid for the whole set:
    `{shape: "SQUARE", orientation: "DIAMOND", light_from: "left", tile_width: 128}`, with
@@ -110,9 +110,9 @@ house from all four sides, and a 1x1 watchtower."
 5. House facing 0: `footprint_width: 2`, `footprint_depth: 2`, `height: 1.5`. Approve it, then
    facings 90, 180 and 270, each with the approved house attached as `reference_image`.
 6. Watchtower: 1x1, `height: 2`, the grass attached for the look.
-7. Before step 3, price the job: `estimate_forge_price` for one call of each kind that can price
+7. Before step 3, price the job: `estimate_model_run_price` for one call of each kind that can price
    apart (ground tile, house, tower), sum by count, and ask the user above 20 CUs. Execute each run
-   and poll `get_forge_run` at the returned `poll_interval_seconds`.
+   and poll `get_model_run` at the returned `poll_interval_seconds`.
 8. `export_tileset` with `engine: "GODOT"` and the approved `file_ids` in listing order. Hand over
    the download link and point at the README's grid settings.
 

@@ -43,7 +43,7 @@ so `{type: "vignette"}` alone is valid. Colours are `{red, green, blue, alpha}` 
 `{width, height, fps, tracks: [{id, name, items, transitions}]}`; an item is `{id, type, start_frame,
 duration_in_frames}` plus `file_id` or `slot`, and optionally `layout {left, top, width, height}`,
 `effects`, `start_from_in_seconds` to trim a clip's head, and `volume`; a `solid` takes `color`
-`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_generation_run`.
+`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`.
 
 ## Order is the look
 
@@ -117,7 +117,7 @@ screen, over the last one."
 4. A three-frame `tvSignalOff` item at the cut into the last shot, split from the clip as above.
 5. `estimate_video_timeline_price` with the full input. Present the table; above 20 CUs wait for an
    explicit yes.
-6. `render_video_timeline` with the same input. Poll `get_generation_run` with the returned
+6. `render_video_timeline` with the same input. Poll `get_render_run` with the returned
    `generation_id` at the interval it gives, never a fixed sleep.
 7. Watch it end to end. If green patches remain on the presenter, raise `similarity` a step and
    re-render; if the hair edge is eaten, lower it.

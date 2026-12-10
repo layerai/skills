@@ -45,7 +45,7 @@ to it. The usual subject is the game's hero or its signature object, cropped clo
 small props, and fine detail: none of it survives the smallest size the store displays, and type on
 an icon reads as noise.
 
-Filter `list_base_models` with `use_case: "text_to_image"` and `capabilities: {square: true}`, adding
+Filter `list_models` with `use_case: "text_to_image"` and `capabilities: {square: true}`, adding
 `image_editing: true` when the hero must match approved art attached as `reference_image`.
 
 Variants for an icon test start from the approved icon as `init_image` on `use_case:
@@ -103,7 +103,7 @@ may appear in a preview is store policy; ask before adding any.
 
 1. The key art carries a `file_id`; upload the logo with `request_file_upload_url`.
 2. Ask for the exact capsule sizes from the store's current spec, or take them from the user.
-3. `list_base_models` with `use_case: "reframing"`; one run per capsule size, key art as
+3. `list_models` with `use_case: "reframing"`; one run per capsule size, key art as
    `init_image`, explicit `width` and `height`.
 4. `compose_image` per capsule: reframed art with `fit_and_crop`, logo in its box with
    `fit_and_pad`. Then shrink the smallest capsule to its display size and check the logo reads.

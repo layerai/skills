@@ -13,7 +13,7 @@ that looks right at one width and smears at another is broken; an icon that read
 to mush at 64px is broken. Both are decided before generation, by what the prompt asks for and by
 which delivery fields are set.
 
-Layer handles the resize problem with `nine_slice` on `execute_forge`: after the run it finds the
+Layer handles the resize problem with `nine_slice` on `run_model`: after the run it finds the
 plain band through the middle of each axis, makes the edges and centre tile, and records the 9-slice
 insets on the file. `export_ui_kit` then writes those elements in the files an engine draws them by.
 Generation mechanics, the spend gate and polling are in `layer`; prompt craft is in `layer-image`.
@@ -26,7 +26,7 @@ gap.
 
 | Need                                | Use                                                                           |
 | ----------------------------------- | ----------------------------------------------------------------------------- |
-| Button, panel, frame, tab, tooltip  | `execute_forge` with `nine_slice: true`                                       |
+| Button, panel, frame, tab, tooltip  | `run_model` with `nine_slice: true`                                           |
 | Anything that never resizes         | Omit `nine_slice`                                                             |
 | Element that must match approved UI | Approved files as `reference_image`, model filtered for `image_editing`       |
 | Icons on one canvas size            | `output_fit` with `canvas: "FIXED"`, `width`, `height`, `padding`             |
@@ -96,14 +96,14 @@ large sizes and a plainer one holds up better.
 tooltip frame, matching the inventory panel we already approved."
 
 1. The approved panel already has a `file_id`; no upload.
-2. `list_base_models` with `filter.use_case: "text_to_image"` and
-   `filter.capabilities: {image_editing: true}`; take the first result, then `get_base_model`.
+2. `list_models` with `filter.use_case: "text_to_image"` and
+   `filter.capabilities: {image_editing: true}`; take the first result, then `get_model`.
 3. Four runs, each with `nine_slice: true`, the approved panel as `reference_image`, and a prompt
    naming the shared grammar plus the element: "Primary button, wide, dark iron frame, silver
    filigree in the four corners only, plain dark leather centre, even straight edges, on a solid
    magenta background, no text".
-4. `estimate_forge_price` once with those inputs, multiply by four, and ask above 20 CUs. Execute
-   and poll `get_forge_run` at `poll_interval_seconds`.
+4. `estimate_model_run_price` once with those inputs, multiply by four, and ask above 20 CUs. Execute
+   and poll `get_model_run` at `poll_interval_seconds`.
 5. Pick one output per element. Any that came back with an emblem or a busy centre will not carry
    insets: rerun that one with a plainer middle.
 6. `export_ui_kit` with `engine: "GODOT"` and the four `file_ids`. Hand over the link and the

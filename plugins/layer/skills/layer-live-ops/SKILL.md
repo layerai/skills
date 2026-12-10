@@ -83,8 +83,8 @@ review at no cost: a canvas as wide as the row, one layer per tier, each with `w
 a `left` anchor. Look for the
 step where identity broke, reroll that tier, and re-run the ones after it from the fixed one.
 
-When a step is approved, record it: `list_file_lifecycle_statuses` for the workspace's status ids
-(workspaces rename them, so match by name), then `set_file_lifecycle_status` with the approved
+When a step is approved, record it: `list_file_statuses` for the workspace's status ids
+(workspaces rename them, so match by name), then `set_file_status` with the approved
 `file_id` values. Automated scoring against studio rules is `layer-quality`.
 
 ## Worked example
@@ -92,7 +92,7 @@ When a step is approved, record it: `list_file_lifecycle_statuses` for the works
 "Five upgrade tiers of our wooden shield, for the forge screen."
 
 1. Tier one is the approved shipping shield; it has a `file_id`.
-2. `list_base_models` with `filter.use_case: "image_editing"` and
+2. `list_models` with `filter.use_case: "image_editing"` and
    `filter.capabilities: {image_editing: true}`; take the first result.
 3. Plan the axis per step: iron bands, steel face, engraved crest, gold trim with a faint glow.
 4. Price the job before the first run: tiers two to five share one input shape (two files, the same
@@ -102,7 +102,7 @@ When a step is approved, record it: `list_file_lifecycle_statuses` for the works
 "CENTER", padding: 24}`, `batch_size: 2`. Poll at `poll_interval_seconds`, pick one, continue.
 6. `compose_image` the five tiers in a row and review them together. Reroll any tier that broke
    identity, then the tiers after it.
-7. `set_file_lifecycle_status` the five to the workspace's approved status.
+7. `set_file_status` the five to the workspace's approved status.
 
 ## Common mistakes
 

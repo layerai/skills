@@ -22,21 +22,21 @@ As a plugin, which also wires up the MCP server. Claude Code:
 
 ```bash
 /plugin marketplace add layerai/skills
-/plugin install layer@layer
+/plugin install layer-ai@layer
 ```
 
 Codex, and ChatGPT desktop after a restart:
 
 ```bash
 codex plugin marketplace add layerai/skills
-codex plugin add layer@layer
+codex plugin add layer-ai@layer
 ```
 
 Grok Build:
 
 ```bash
 grok plugin marketplace add https://github.com/layerai/skills
-grok plugin install layer --trust
+grok plugin install layer-ai --trust
 ```
 
 ## Prerequisites

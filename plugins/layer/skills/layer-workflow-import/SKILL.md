@@ -28,22 +28,22 @@ How to read an unfamiliar source, and what common node patterns mean, is in
 
 ## Quick reference
 
-| Step            | Tool                                          | Notes                                                        |
-| --------------- | --------------------------------------------- | ------------------------------------------------------------ |
-| Learn the parts | `get_blueprint_system_config`                 | Node kinds, their ports and value schemas. Call once, reuse. |
-| Pick models     | `list_base_models`, `get_base_model`          | Discover by use case. Never copy the source's model name.    |
-| Sample files    | `request_file_upload_url` or `upload_file`    | Only for the proof run: a file input's value is a `file_id`. |
-| Check the graph | `import_workflow` with `validate_only: true`  | Creates nothing. Fix every problem it reports.               |
-| Import          | `import_workflow`                             | Publishes privately by default so it can run.                |
-| Prove it runs   | `estimate_workflow_price`, `execute_workflow` | Run shape as in `layer-workflows`. Poll `get_workflow_run`.  |
-| File it         | `list_projects`, then `project_id` on import  | Optional: land the workflow in a project for review.         |
+| Step            | Tool                                         | Notes                                                        |
+| --------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| Learn the parts | `get_workflow_schema`                        | Node kinds, their ports and value schemas. Call once, reuse. |
+| Pick models     | `list_models`, `get_model`                   | Discover by use case. Never copy the source's model name.    |
+| Sample files    | `request_file_upload_url` or `upload_file`   | Only for the proof run: a file input's value is a `file_id`. |
+| Check the graph | `import_workflow` with `validate_only: true` | Creates nothing. Fix every problem it reports.               |
+| Import          | `import_workflow`                            | Publishes privately by default so it can run.                |
+| Prove it runs   | `estimate_workflow_price`, `run_workflow`    | Run shape as in `layer-workflows`. Poll `get_workflow_run`.  |
+| File it         | `list_projects`, then `project_id` on import | Optional: land the workflow in a project for review.         |
 
 ## The graph
 
 `graph` is an open object with three maps: `inputs` (parameter key to input parameter), `nodes` (node
 id to node) and `outputs` (parameter key to output parameter). No public surface defines the fields
 inside them, so do not assume a shape. Node kinds, port keys, port types and value schemas come from
-`get_blueprint_system_config`; `validate_only` names whatever is missing or misnamed.
+`get_workflow_schema`; `validate_only` names whatever is missing or misnamed.
 
 There is no edge list. Whatever is fed names its source in `refs`, `{"_default": [...]}`, holding
 `nodes::<node id>[<kind key>]::<port key>` for a node output or `blueprint::<input key>` for a
@@ -54,11 +54,11 @@ rule carrying a `transformer` is blocked, not allowed: insert the named transfor
 the two and wire through it.
 
 Static values must conform to their type's JSON schema in the system config. Where a port selects a
-model, discover it with `list_base_models` filtered by the use case that node serves.
+model, discover it with `list_models` filtered by the use case that node serves.
 
 ## The loop
 
-1. `get_blueprint_system_config` for the workspace.
+1. `get_workflow_schema` for the workspace.
 2. Read the source and write down inputs, steps and outputs in plain words.
 3. Map each step to a node kind. When nothing fits, stop and tell the user which step has no Layer
    equivalent, rather than approximating it with an unrelated node.
@@ -67,7 +67,7 @@ model, discover it with `list_base_models` filtered by the use case that node se
 5. `import_workflow` for real, with a clear `name` and a `description` that says where it came from.
    Pass `project_id` when the user wants it filed in a project.
 6. Prove it: upload a sample for each file input, `estimate_workflow_price`, confirm above 20 CUs, then
-   `execute_workflow` with a `session_name` and poll. A graph that validates can still produce the
+   `run_workflow` with a `session_name` and poll. A graph that validates can still produce the
    wrong thing; look at the output.
 7. Report: the workflow id, what was mapped to what, and anything dropped or approximated.
 
@@ -82,10 +82,10 @@ list of `[link, from node, from slot, to node, to slot]`.
 1. Reading it: a checkpoint loader, a pixel-art style adapter, positive and negative text encoders,
    an empty 1024x1024 latent, a sampler, a decoder, a 2x upscale and a save node.
 2. Intent: text in, pixel-art image out, upscaled 2x. Inputs: the prompt. Fixed: size, the style.
-3. `get_blueprint_system_config`, then pick generate-image and upscale node kinds whose ports fit. If
+3. `get_workflow_schema`, then pick generate-image and upscale node kinds whose ports fit. If
    the generate kind has a style port, check `list_reference_sets` for a pixel-art set; otherwise
    fold the style into the prompt.
-4. `list_base_models` with the text-to-image use case; take the first result for the generate node.
+4. `list_models` with the text-to-image use case; take the first result for the generate node.
 5. Graph: input `prompt`; the generate node's prompt port refs `blueprint::prompt`; the upscale
    node's image port refs `nodes::<generate id>[<generate kind>]::<image port>`; an output refs the
    upscale node's output.

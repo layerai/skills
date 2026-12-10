@@ -10,7 +10,7 @@ license: MIT
 
 `render_video_timeline` edits assets the user already has into one finished video: clips in
 sequence, transitions between them, text and logo overlays, and layered audio.
-`estimate_video_timeline_price` prices a render without rendering, and `get_generation_run` polls it.
+`estimate_video_timeline_price` prices a render without rendering, and `get_render_run` polls it.
 
 These three are named directly rather than discovered because they are first-party Layer tools
 rather than models, with no competing alternative in the catalogue.
@@ -24,7 +24,7 @@ Designed titles and logo reveals are `layer-motion-graphics`, one edit rendered 
 `{width, height, fps, tracks: [{id, name, items, transitions}]}`; an item is `{id, type, start_frame,
 duration_in_frames}` plus `file_id` or `slot`, and optionally `layout {left, top, width, height}`,
 `effects`, `start_from_in_seconds` to trim a clip's head, and `volume`; a `solid` takes `color`
-`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_generation_run`.
+`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`.
 
 If a sibling skill named here is missing from your available skills, ask the user to install it
 (`npx skills add layerai/skills --skill <name>`); unattended, proceed from tool schemas and flag the
@@ -83,7 +83,7 @@ a few words, favour a held frame or a plain plate behind them.
    piece.
 4. `estimate_video_timeline_price` first. Present the table, and above 20 CUs wait for an explicit
    yes.
-5. `render_video_timeline`, then `get_generation_run` at `poll_interval_seconds`.
+5. `render_video_timeline`, then `get_render_run` at `poll_interval_seconds`.
 6. Watch the result end to end before delivering. Check the cut points, that the music resolves
    rather than stopping dead, and that the CTA sits inside the safe area.
 

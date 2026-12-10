@@ -13,7 +13,7 @@ later runs apply by id, turning an art direction into a parameter instead of a p
 exercise every time.
 
 The mechanics (upload, `create_reference_set`, `estimate_training_price`, `start_training`,
-`get_training_status`, `get_trained_model`, and the four categories) are covered by Layer's published
+`get_training_run`, `get_trained_model`, and the four categories) are covered by Layer's published
 `layer-train-reference-set` skill, over both REST and MCP. This skill covers the decisions that
 determine whether the trained result is any good.
 
@@ -67,18 +67,18 @@ Over MCP, training has two inputs no tool supplies. Report them; do not work aro
   either. If training fails on captions, tell the user to caption the set in the Layer app, then
   retry.
 - **The training model.** MCP's `start_training` requires a `base_model_id` that points at a
-  recommendation tool MCP also does not expose. Do not guess one from `list_base_models`, whose
+  recommendation tool MCP also does not expose. Do not guess one from `list_models`, whose
   ranking is for generation, not training; ask the user which model the set trains on, or have them
   start training in the app. Leave `training_framework` unset unless the user names one.
 
 ## Apply it well
 
-Pass sets to `execute_forge` as `reference_sets: [{set_id, weight}]`, up to 25. `weight` runs 0 to 2
+Pass sets to `run_model` as `reference_sets: [{set_id, weight}]`, up to 25. `weight` runs 0 to 2
 and defaults to 1.0.
 
 **Prefer auto-pick.** With reference sets and no `base_model_id`, the server picks the model that
 applies them best: a trained LoRA beats mapped reference images, which beat prompt-only text. The
-curated ranking behind `list_base_models` is task fit, not reference-set fit, so pinning a model you
+curated ranking behind `list_models` is task fit, not reference-set fit, so pinning a model you
 chose yourself is the usual reason a trained style arrives weaker than expected.
 
 Weight is a dial, not a switch. Start at the default. Raise it toward 1.5 when the style is present
@@ -90,7 +90,7 @@ Combining a style set with a character set works. Combining two competing style 
 
 ## Degradation is quiet
 
-`estimate_forge_price`, `execute_forge` and `get_forge_run` all return
+`estimate_model_run_price`, `run_model` and `get_model_run` all return
 `reference_set_contributions`, `reference_sets_degraded`, and `reference_sets_warning`. A degraded
 run still succeeds and still costs Creative Units, so nothing looks wrong except the output.
 
@@ -107,14 +107,14 @@ server picks a compatible model, or pick another one. Never describe a degraded 
 2. Upload the twelve, then `create_reference_set` with category `general`, since this is an overall
    aesthetic rather than one subject.
 3. `estimate_training_price`, present it against the balance, and confirm above 20 CUs.
-4. `start_training` with the training model the user named, then `get_training_status` at the
+4. `start_training` with the training model the user named, then `get_training_run` at the
    returned interval until terminal success. A caption error is the gap above, not a reason to
    rebuild the set.
-5. `estimate_forge_price` with `reference_sets: [{set_id, weight: 1.0}]` and **no** `base_model_id`,
+5. `estimate_model_run_price` with `reference_sets: [{set_id, weight: 1.0}]` and **no** `base_model_id`,
    so the server picks a model that can apply the LoRA. The estimate carries the contribution report,
    so check `reference_sets_degraded` here, before any spend.
-6. `execute_forge` with the same arguments once the estimate is clean and, above 20 CUs, confirmed.
-7. Poll `get_forge_run`, then judge the output and adjust weight from there.
+6. `run_model` with the same arguments once the estimate is clean and, above 20 CUs, confirmed.
+7. Poll `get_model_run`, then judge the output and adjust weight from there.
 
 ## Common mistakes
 

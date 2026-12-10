@@ -36,9 +36,9 @@ gap.
 
 ## Reveals and loops: generate the picture, pin the frame
 
-A reveal is judged on its last frame, which is the one the viewer reads. Filter `list_base_models`
+A reveal is judged on its last frame, which is the one the viewer reads. Filter `list_models`
 with `filter.use_case: "image_to_video"` and `filter.guidance_file_types: ["first_frame",
-"last_frame"]`, take the first result, and `get_base_model` for its durations and trigger word. Pass
+"last_frame"]`, take the first result, and `get_model` for its durations and trigger word. Pass
 the exact logo file as `last_frame`, so the landing frame is the artwork rather than the model's
 memory of it. `first_frame` is what the reveal grows from: an empty plate in the brand colour, an
 abstract shape, or particles, from an existing still or one `text_to_image` run (`layer-image`), sized
@@ -49,14 +49,14 @@ lock into the emblem, light sweep across it at the end"), never the logo's lette
 `{width, height, fps, tracks: [{id, name, items, transitions}]}`; an item is `{id, type, start_frame,
 duration_in_frames}` plus `file_id` or `slot`, and optionally `layout {left, top, width, height}`,
 `effects`, `start_from_in_seconds` to trim a clip's head, and `volume`; a `solid` takes `color`
-`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_generation_run`.
+`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`.
 
 An idle loop takes the logo as both `first_frame` and `last_frame`, and a model with the `loop`
 capability where the clip must repeat without a jump. Keep its motion small (a breathing glow, a
 slow rim light) so the mark never leaves its own silhouette.
 
 Set `duration_seconds` on a model filtered with `fixed_duration: true` when the sting must land on a
-beat. Estimate with `estimate_forge_price` using the same files, then execute and poll `get_forge_run`
+beat. Estimate with `estimate_model_run_price` using the same files, then execute and poll `get_model_run`
 at `poll_interval_seconds`.
 
 ## Type: set it, then move it with cuts
@@ -98,20 +98,20 @@ reverse order: Track 1 is on top, so type goes on the first track and plates bel
 
 1. The logo PNG and the brand font are on the user's machine: upload both with
    `request_file_upload_url`.
-2. `list_base_models` with `filter.use_case: "image_to_video"`,
+2. `list_models` with `filter.use_case: "image_to_video"`,
    `filter.guidance_file_types: ["first_frame", "last_frame"]` and
-   `filter.capabilities: {fixed_duration: true}`. Take the first result; `get_base_model` for its
+   `filter.capabilities: {fixed_duration: true}`. Take the first result; `get_model` for its
    durations.
-3. `estimate_forge_price` with a dark brand-colour plate as `first_frame`, the logo as `last_frame`,
+3. `estimate_model_run_price` with a dark brand-colour plate as `first_frame`, the logo as `last_frame`,
    `duration_seconds: 4`, and the prompt "embers drift inward and fuse into the emblem, a single
    light sweep across it in the last half second, camera locked". Above 20 CUs, ask first.
-4. `execute_forge`, poll `get_forge_run`, and step to the last frame of each output against the logo
+4. `run_model`, poll `get_model_run`, and step to the last frame of each output against the logo
    file. Reject any that changed the mark.
 5. Timeline at 30 fps: Track 1 holds a `solid` (8 frames) then a `text` item "Studio Name" in
    the brand font, joined by a `slide` transition `direction: "from-left"`, `easing: "spring"`,
    `duration_in_frames: 12`. Track 2 holds the sting video item.
 6. `estimate_video_timeline_price` with that template; then `render_video_timeline` with the same
-   arguments and poll `get_generation_run`. Watch it end to end.
+   arguments and poll `get_render_run`. Watch it end to end.
 
 ## Common mistakes
 

@@ -43,8 +43,8 @@ Generate and approve one design first, drawn at the game's camera: side view for
 three-quarter top-down for an RPG. Then make every other direction from it by moving the camera, not
 by re-describing the character.
 
-`execute_forge` takes a structured `camera` on models whose `get_base_model` capabilities report
-`camera_transform`; filter `list_base_models` with `filter.use_case: "multi_angle"` to find them.
+`run_model` takes a structured `camera` on models whose `get_model` capabilities report
+`camera_transform`; filter `list_models` with `filter.use_case: "multi_angle"` to find them.
 Attach the approved design as the slot the model supports (`init_image` or `reference_image`) and set
 `yaw_degrees`: 90 is the right side, 180 the back, 270 the left. Eight directions step by 45. For a
 top-down game keep one `pitch_degrees` on every direction, so the set shares a camera.
@@ -87,11 +87,11 @@ erases a jump and makes a walk's bob vanish. When cutting an existing sheet with
 "An 8-frame walk for our knight in four directions, for a top-down RPG."
 
 1. The approved three-quarter front view has a `file_id`.
-2. `list_base_models` with `filter.use_case: "multi_angle"`; `get_base_model` on the first result to
+2. `list_models` with `filter.use_case: "multi_angle"`; `get_model` on the first result to
    confirm `camera_transform` and which slot it takes. Three runs at `yaw_degrees` 90, 180, 270,
    one shared `pitch_degrees`, and the same `output_fit: {canvas: "FIXED", width: 512, height: 512,
 anchor: "BOTTOM_CENTER"}`. Approve one of each.
-3. `list_base_models` with `filter.use_case: "image_to_video"` and
+3. `list_models` with `filter.use_case: "image_to_video"` and
    `filter.capabilities: {loop: true, fixed_duration: true}`. Four clips, each direction as both
    `first_frame` and `last_frame`, prompted to walk in place.
 4. Thirty-two frame runs (eight per clip) on a `background_removal` model.

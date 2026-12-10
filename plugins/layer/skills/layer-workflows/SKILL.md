@@ -9,7 +9,7 @@ license: MIT
 ## Overview
 
 A workflow is a multi-step pipeline a studio built in Layer's Blueprint editor and published. Where
-Forge runs one model with parameters you choose, a workflow runs a graph someone already designed,
+a model run calls one model with parameters you choose, a workflow runs a graph someone already designed,
 tested, and standardised. When one exists for the task, it is usually the better answer: it encodes
 decisions the studio has already made.
 
@@ -22,7 +22,7 @@ gap.
 
 ## Check for one first
 
-Before building a multi-step sequence out of Forge runs, call `list_workflows` with the workspace id
+Before building a multi-step sequence out of model runs, call `list_workflows` with the workspace id
 and the `fulltext` filter set to what the user is trying to make. Results come back ordered by
 relevance. A studio that has a published pipeline for character turnarounds does not want an
 improvised one, and the improvised version will not match the assets already in the game.
@@ -52,7 +52,7 @@ that completes with a wrong input still costs full price.
 executing. Present it as a table: what the workflow produces, which workspace pays, price against
 balance. Above 20 CUs, ask and wait for an explicit yes.
 
-`execute_workflow` returns a `run_id` and `poll_interval_seconds`. `get_workflow_run` reports status
+`run_workflow` returns a `run_id` and `poll_interval_seconds`. `get_workflow_run` reports status
 through `PENDING`, `RUNNING`, then `SUCCESS`, `FAILURE`, or `CANCELLED`, and reports step information
 while running.
 
@@ -70,14 +70,14 @@ releases reserved Creative Units; units already consumed are not refunded.
 3. The concept came from an earlier run, so it already has a `file_id`. No upload needed.
 4. `estimate_workflow_price` with those inputs. It returns 34 CUs against a balance of 900, which is
    over the gate, so present the table and wait for an explicit yes.
-5. `execute_workflow`, with a `session_name` so the outputs group in the Layer app.
+5. `run_workflow`, with a `session_name` so the outputs group in the Layer app.
 6. `get_workflow_run` at `poll_interval_seconds`, reporting "3 / 7 steps" as it goes.
 7. On `SUCCESS`, present the outputs as a table with links. Each output carries a `file_id` that can
    feed the next run directly.
 
 ## Common mistakes
 
-- Improvising a multi-step sequence in Forge without checking `list_workflows` first.
+- Improvising a multi-step sequence from model runs without checking `list_workflows` first.
 - Guessing inputs from the workflow's name instead of reading its schema.
 - Passing a `base_model_id` to a style input that wants a reference set `set_id`.
 - Passing a URL where the schema declares a file id.

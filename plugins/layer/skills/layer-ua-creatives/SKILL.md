@@ -84,7 +84,7 @@ exact text, never generated lettering.
 
 ## Pricing a batch
 
-Price the whole job before the first call. Per `get_forge_instructions`, calls that differ only in
+Price the whole job before the first call. Per `get_model_run_guide`, calls that differ only in
 prompt wording or seed share one estimate times their count, but each distinct kind prices apart:
 one estimate for the statics, one per reframe target size, one per video length, plus
 `estimate_video_timeline_price` for the edit. Sum them; above 20 CUs, show the table and wait for an
@@ -98,10 +98,10 @@ static."
 1. `list_reference_sets` for the game's sets; the approved key art already carries a `file_id`.
 2. Matrix: hooks H1 (near miss), H2 (satisfying merge chain), H3 (before and after board), one
    visual each, one CTA. Six statics: three hooks at two ratios.
-3. `list_base_models` with `filter.use_case: "text_to_image"` and
+3. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {image_editing: true}`; take the first result. Generate three square masters
    with the key art as `reference_image`, each prompt naming one hook and the empty band for copy.
-4. `list_base_models` with `use_case: "reframing"`. Each master becomes `init_image` with
+4. `list_models` with `use_case: "reframing"`. Each master becomes `init_image` with
    `width` and `height` set to the user's 9:16 size.
 5. `render_text` for the headline and CTA once per ratio; `compose_image` onto each of the six
    frames, named `H1-V1-C1-1x1` and so on.

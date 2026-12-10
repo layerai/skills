@@ -286,7 +286,7 @@ tasks:
       - echo "version set to {{.VERSION}}"
 
   package:
-    desc: Write dist/layer-<version>.zip, the package uploaded to the OpenAI plugin portal.
+    desc: Write dist/layer-ai-<version>.zip, the package uploaded to the OpenAI plugin portal.
     deps: [install]
     cmd: pnpm package
 

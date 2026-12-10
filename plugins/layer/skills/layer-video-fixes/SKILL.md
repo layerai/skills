@@ -22,7 +22,7 @@ gap.
 
 ## Quick reference
 
-Each route is `list_base_models` with `filter.use_case` set as below; take the first result.
+Each route is `list_models` with `filter.use_case` set as below; take the first result.
 
 | Symptom                                         | `use_case`             |
 | ----------------------------------------------- | ---------------------- |
@@ -44,7 +44,7 @@ Each route is `list_base_models` with `filter.use_case` set as below; take the f
 These models disagree about inputs more than generation models do. The schema does not fix which
 guidance slot a repair model reads the source clip from (`init_video` or `reference_video`), nor
 where a replacement subject goes (`reference_image`, `face`, or an `element_*` type). Call
-`get_base_model` on the chosen model and use the slots it lists; never assume one because another
+`get_model` on the chosen model and use the slots it lists; never assume one because another
 model took it. When a fix needs two inputs at once, narrow the search with
 `filter.guidance_file_types`, for example `["init_video", "reference_image"]`, which keeps only
 models that accept both.
@@ -71,7 +71,7 @@ then repair the cut file.
 - **Length.** Extensions, inserts and interpolation change a clip's duration, and some swaps do too.
   Report the new length to the user, especially when the clip sits in an edit cut to music. An
   interpolated slow-motion shot is longer by design; a swap that came back shorter is a defect.
-- **Frame rate.** `fps` is honoured only by the models that take it (`get_base_model` says so). Ask
+- **Frame rate.** `fps` is honoured only by the models that take it (`get_model` says so). Ask
   for interpolation to reach a target rate rather than generating at one the model ignores.
 - **Size.** For a reframe, pass both `width` and `height`. With either one missing and a source
   attached, the output geometry is taken from the source file.
@@ -81,9 +81,9 @@ invented detail against fidelity; keep resemblance high on footage with faces or
 
 ## Pricing
 
-The forge guide prices a video edit by its source's length and an upscale by its source's
+The model run guide prices a video edit by its source's length and an upscale by its source's
 dimensions. An estimate without the source attached prices a different run, so pass
-`estimate_forge_price` exactly the inputs `execute_forge` will get. Several fixes on clips of
+`estimate_model_run_price` exactly the inputs `run_model` will get. Several fixes on clips of
 different lengths are several estimates, never the first one multiplied. Sum the job and ask before
 spending above 20 CUs.
 
@@ -93,16 +93,16 @@ spending above 20 CUs.
 it 4K for the trailer."
 
 1. The clip is a previous run's output, so it has a `file_id`. Keep it as the master.
-2. Defect one is a wrong object: `list_base_models` with `filter.use_case: "video_object_swap"`.
-   Take the first result and call `get_base_model` for its source slot and replacement slot.
-3. Defect two is size: `list_base_models` with `filter.use_case: "upscaling"` and
-   `filter.modality: "video"`; `get_base_model` for its slot and ratio limits.
-4. Price both before running either: `estimate_forge_price` for the swap with the master attached in
+2. Defect one is a wrong object: `list_models` with `filter.use_case: "video_object_swap"`.
+   Take the first result and call `get_model` for its source slot and replacement slot.
+3. Defect two is size: `list_models` with `filter.use_case: "upscaling"` and
+   `filter.modality: "video"`; `get_model` for its slot and ratio limits.
+4. Price both before running either: `estimate_model_run_price` for the swap with the master attached in
    its listed slot, the approved sword still as the replacement, `keep_audio: true`, and a prompt
    naming only the change: "Replace the staff in the hero's right hand with the approved longsword.
    Keep the motion, the timing and everything else unchanged." Then estimate the upscale with
    `upscale_ratio: 2.0` against a 6-second source. Present the total; above 20 CUs wait for a yes.
-5. `execute_forge` the swap; poll `get_forge_run` at `poll_interval_seconds`. Check the length is
+5. `run_model` the swap; poll `get_model_run` at `poll_interval_seconds`. Check the length is
    still 6 seconds and the sword holds across every frame.
 6. Upscale the swap's output (`file_id` from step 5), the one fix that must come last. Poll, then
    report both `file_id` values and any change in length.
@@ -110,7 +110,7 @@ it 4K for the trailer."
 ## Common mistakes
 
 - Rerolling a clip whose only defect a single use case could fix.
-- Assuming the source slot instead of reading it from `get_base_model`.
+- Assuming the source slot instead of reading it from `get_model`.
 - Chaining independent fixes off each other instead of each off the master.
 - Upscaling first, then editing the upscaled clip.
 - Losing the soundtrack by leaving `keep_audio` unset.

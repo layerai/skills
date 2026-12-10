@@ -36,7 +36,7 @@ gap.
 `{width, height, fps, tracks: [{id, name, items, transitions}]}`; an item is `{id, type, start_frame,
 duration_in_frames}` plus `file_id` or `slot`, and optionally `layout {left, top, width, height}`,
 `effects`, `start_from_in_seconds` to trim a clip's head, and `volume`; a `solid` takes `color`
-`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_generation_run`.
+`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`.
 Slot maps are keyed by slot name: `audios: {voiceover: [{file_id}]}`.
 
 ## Designing the template
@@ -76,7 +76,7 @@ auto-length media is longer can price differently: estimate each distinct length
 above 20 CUs wait for an explicit yes.
 
 Render each variant with `render_video_timeline`, the same `template`, and that variant's slot maps;
-poll each `generation_id` with `get_generation_run` at the returned interval. Pass `session_id` so the
+poll each `generation_id` with `get_render_run` at the returned interval. Pass `session_id` so the
 batch lands on one board.
 
 `timeline_object_id` makes a render update an existing board timeline in place rather than placing a
@@ -97,7 +97,7 @@ omit it and say that each render adds a new timeline to the board. Do not try to
 3. Six variants. The two voice-overs differ in length, so `estimate_video_timeline_price` twice,
    once with each, and multiply each by three. Present the total; above 20 CUs wait for a yes.
 4. Six `render_video_timeline` calls with `videos: {"hook_clip": [{file_id}]}` and
-   `audios: {"voiceover": [{file_id}]}`, one `session_id`. Poll each with `get_generation_run`.
+   `audios: {"voiceover": [{file_id}]}`, one `session_id`. Poll each with `get_render_run`.
 5. Name and hand back each output against its cell (`hook2-vo1`), and watch one per voice-over end
    to end to confirm the CTA still lands after the shift.
 

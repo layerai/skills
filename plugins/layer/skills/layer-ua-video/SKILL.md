@@ -54,7 +54,9 @@ state from it with an `image_editing` model ("same board, the gate is open, the 
 seed"), so both share one layout. Pass them as `first_frame` and `last_frame`, and prompt only what
 happens between them.
 
-The hand is one small `text_to_image` still with `remove_background: true`, reused in every ad.
+The hand is one small `text_to_image` still with `remove_background: true`, reused in every ad. When
+`native_transparency` is true in the model's `get_model` capabilities, prompt it isolated with nothing behind
+it and no shadow. Otherwise prompt it on a flat colour the hand does not use, with no shadow.
 
 Prompt the plate clean: "no text, no interface, no numbers, no hand". Leave quiet areas where the HUD will
 go. Then draw the HUD on the timeline as consecutive `text` items, one per value. A counter should change

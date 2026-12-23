@@ -37,9 +37,15 @@ Both, every time, as numbers.
 
 The defects are predictable, so name them as exclusions: no anti-aliasing, no blur, no gradients, no
 soft shadows, hard-edged pixels only, one pixel per cell. Where the model declares `negative_prompt`,
-put them there instead. Also state the background: "flat single-colour
-background", in a colour the sprite does not use, with `remove_background: true` on the run. A generated
-scene has to be cut out, and pixel art does not survive a sloppy cut.
+put them there instead.
+
+Also state the background, since pixel art does not survive a sloppy cut. Set `remove_background: true` on
+the run and read `native_transparency` in the model's `get_model` capabilities:
+
+- **True:** the setting asks the model for its own alpha and nothing is removed afterwards, so a colour
+  you name can stay in the sprite. Write "isolated, nothing behind it, no shadow".
+- **Otherwise:** write "isolated on a flat magenta background, no shadow", or another colour the sprite
+  does not use.
 
 ## Sprite sheets and walk cycles
 
@@ -104,10 +110,12 @@ grid, palette, and hard edges still applies.
 "A 32x32 walk cycle for our knight sprite."
 
 1. `list_models` with `filter.use_case: "text_to_image"` and `filter.capabilities: {image_editing: true}`,
-   so the model also takes a reference. Take the first result. The standing sprite's prompt is: "32x32
+   so the model also takes a reference. Take the first result and read
+   `native_transparency` from `get_model`. The standing sprite's prompt is: "32x32
    pixel art sprite of an armoured knight, side view facing right, standing, limited 16-colour palette,
-   16-bit era shading, hard-edged pixels, no anti-aliasing, no blur, no gradients, on a flat magenta
-   background". Set `remove_background: true`, 1024 x 1024.
+   16-bit era shading, hard-edged pixels, no anti-aliasing, no blur, no gradients, isolated,
+   nothing behind it, no shadow". Unless `native_transparency` is true, "on a flat magenta background"
+   replaces "nothing behind it" here and in the sheet's prompt. Set `remove_background: true`, 1024 x 1024.
 2. Before running anything, `estimate_model_run_price` for the sprite and for the sheet in step 3, both with
    `remove_background: true`. The sheet's price is provisional until the sprite exists. Present the total,
    and above 20 CUs wait for an explicit yes. Then run the sprite and approve one.
@@ -130,6 +138,7 @@ grid, palette, and hard edges still applies.
 - Forgetting the anti-aliasing and blur exclusions, which are the defaults being excluded.
 - Generating frames one at a time when one sheet would hold them, so grid and scale drift.
 - Generating an eight-frame cycle before a four-frame one works.
-- Asking for a transparent background, which often comes back as a painted checkerboard. Use a flat
-  colour the sprite does not use, and remove it.
+- Asking for a transparent background, which often comes back as a painted checkerboard, instead of
+  setting `remove_background`.
+- Naming a background colour on a model with `native_transparency`, which can leave it in the sprite.
 - Packing a sheet by hand when `pack_sprite_sheet` produces uniform cells deterministically.

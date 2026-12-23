@@ -62,13 +62,18 @@ A look holds only if every clip that shares it carries the same `effects` list w
 Build the list once and copy it onto each item. A second clip with a slightly different `tint`
 `amount` reads as a mismatch, which is worse than no look at all.
 
+To cover a whole stretch at once, put an `adjustment` item on a track above the clips: its `effects`
+apply to every video, image and solid below it while it plays, and leave text alone. That is the simplest
+way to give a cut one finish. It does not repair a mismatch underneath.
+
 Grade toward the shots, not away from them. Shots generated at different times differ in exposure and
 saturation; level them first with the item's `brightness` and `saturation` fields, then apply the
 shared list.
 
-## Params are fixed for the whole item
+## Effect params are fixed for the whole item
 
-The timeline has no keyframes. An effect's params hold for the item's whole span: a `shine` with
+Items can move (`animation_in`, `animation_out`, `animation_loop` and `zooms`, in
+`layer-motion-graphics`), but an effect's params hold for the item's whole span: a `shine` with
 `progress: 0.5` is a sheen parked in the middle, not one that sweeps across, and `lightLeak`
 `progress` is one phase of the leak, held.
 
@@ -84,12 +89,24 @@ The same split confines an effect to a moment: cut the clip into before, hit and
 track, and give only the few-frame hit item `tvSignalOff`. Do not stack the pieces on separate
 tracks; items on one track must not overlap in time.
 
+## Flashing
+
+Keep full-frame flashes to three or fewer in any one second, and avoid saturated red ones: that is the
+photosensitive seizure threshold in the WCAG accessibility guidelines. Count `flash` transitions, glitch
+hits and stepped brightness together, beat cuts included.
+
 ## Keying a screen
 
 `colorKey` defaults to green (`{red: 0, green: 255, blue: 0}`); set `keyColor` to `{red: 0, green:
 0, blue: 255}` for a blue screen. Tune in the order the schema gives: raise `similarity` when patches
 of the screen remain, lower it when the subject's edges get eaten, and raise `spillSuppression` when a
 coloured fringe stays on the subject. `smoothness` softens the keyed edge.
+
+Keys are won when the footage is made. If the clip is still to be generated, prompt a flat, evenly lit
+pure green backdrop with no floor shadow and no green on the subject (blue for a green subject). If it
+already exists on another background, a video `background_removal` model cuts the subject out without a
+screen. For a transparent deliverable, set the template's `codec` to `vp9_alpha` and tell the user Safari
+and iOS ignore its transparency.
 
 Tracks composite in reverse order, so Track 1 is on top. The keyed clip goes on a track above the
 background it should reveal.
@@ -118,7 +135,7 @@ screen, over the last one."
 5. `estimate_video_timeline_price` with the full input. Present the table; above 20 CUs wait for an
    explicit yes.
 6. `render_video_timeline` with the same input. Poll `get_render_run` with the returned
-   `generation_id` at the interval it gives, never a fixed sleep.
+   `generation_id` every 10 seconds, no faster.
 7. Watch it end to end. If green patches remain on the presenter, raise `similarity` a step and
    re-render; if the hair edge is eaten, lower it.
 

@@ -49,7 +49,7 @@ reference set, attach it with `reference_sets` and check that `reference_set_con
 degraded set as applied.
 
 Write lines to be heard: short sentences, real punctuation for pauses, numbers and names spelled the
-way they are said. A presenter's line runs at speaking pace, so before generating, check the line
+way they are said. A presenter's line runs at speaking pace, about two and a half words a second, so before generating, check the line
 against the clip lengths the lip-sync model accepts (`get_model`). A line longer than the
 longest clip is two shots, not a faster read.
 
@@ -65,6 +65,9 @@ Lip sync works on what it can see. Frame for it:
 For `image_to_video_lipsync`, generate or approve the still with `layer-image` first. For
 `video_lipsync`, choose footage where the speaker faces camera for the whole stretch being synced.
 
+End a prompt that contains spoken lines with "no subtitles, no on-screen text", ask for empty hands
+unless a prop matters, and check a frame: models add captions and products nobody asked for.
+
 ## Wiring the run
 
 Lip-sync models differ in where they read inputs. The schema does not fix whether the audio goes in
@@ -79,6 +82,19 @@ local audio or footage, with `request_file_upload_url`.
 The model run guide prices a lipsync by its source's length, so estimate with the real audio and picture
 attached. A batch of lines is one estimate per distinct length, summed, and asked about above 20 CUs
 before the first run.
+
+## Prove the mouth moved
+
+A completed lip sync can leave the mouth untouched, and it bills the same. Compare the mouth at a few
+matching timestamps in the source and the output. If it never changed, the face was too small, turned
+away or covered, so crop tighter or choose other footage; a new seed will not fix it. With several
+faces in frame, crop to the one speaking first.
+
+## The UGC look
+
+UGC has to look unproduced: phone-height framing, room light, a lived-in place, natural skin, at most a
+slight handheld drift. A dolly move, rim light or heavy grade turns it back into a commercial. Script it
+in spoken contractions, one idea at a time: hook, context, what it is, the doubt, a soft ask.
 
 ## Honesty in ads
 
@@ -101,7 +117,7 @@ Three hundred levels later, still going.'"
 3. The presenter still exists (`file_id` from an approved run): medium close-up, facing camera,
    mouth clear.
 4. `list_models` with `filter.use_case: "image_to_video_lipsync"`; `get_model` for its
-   slots and longest clip. The line runs about six seconds, so it fits one clip.
+   slots and longest clip. The line is 17 words, about seven seconds, so it fits one clip.
 5. Estimate the speech run and gate it. The lipsync is priced by audio that does not exist yet, so
    tell the user it will be estimated as a second step. Run speech, poll at `poll_interval_seconds`.
 6. Estimate the lipsync with the still and the real audio `file_id` in the slots `get_model`
@@ -113,6 +129,7 @@ Three hundred levels later, still going.'"
 - Generating the clip first and cutting the line to fit it.
 - Guessing the audio slot instead of reading it from `get_model`.
 - Lip-syncing a wide shot, a profile, or a mouth covered by a hand or prop.
+- Taking a completed lip sync as proof that the mouth moved.
 - A new voice on every line of the same character.
 - Reporting a voice reference set as applied when `voice_applied` is absent.
 - A line longer than the model's longest clip, sped up to fit.

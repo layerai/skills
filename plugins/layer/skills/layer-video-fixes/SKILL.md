@@ -71,6 +71,10 @@ then repair the cut file.
 - **Length.** Extensions, inserts and interpolation change a clip's duration, and some swaps do too.
   Report the new length to the user, especially when the clip sits in an edit cut to music. An
   interpolated slow-motion shot is longer by design; a swap that came back shorter is a defect.
+- **Joins.** An extension may return only the new footage, the source plus the new part, or new footage
+  behind a repeat of the source's last moments. Compare the durations and the opening frames before
+  joining, and trim the overlap, or the cut stutters. Write the continuation from what the last frame
+  shows, not from the plan.
 - **Frame rate.** `fps` is honoured only by the models that take it (`get_model` says so). Ask
   for interpolation to reach a target rate rather than generating at one the model ignores.
 - **Size.** For a reframe, pass both `width` and `height`. With either one missing and a source
@@ -78,6 +82,14 @@ then repair the cut file.
 
 For an upscale, `upscale_ratio` sets the factor (2.0, 4.0). `creativity` and `resemblance` trade
 invented detail against fidelity; keep resemblance high on footage with faces or text.
+
+## Recasting a clip
+
+Putting the user's character into an existing clip (`video_character_swap`, `motion_transfer`) fails in
+two predictable ways. If the background changes too, edit the source's own first frame, so camera and
+floor still match: a plate from another angle distorts the performer. And name the parts that drift,
+such as hair, gloves and held props. Lay the original sound back on the timeline and check sync against
+the movement. Use only footage and likenesses the user has the right to use.
 
 ## Pricing
 

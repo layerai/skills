@@ -6,12 +6,12 @@ and run your saved workflows, all through Layer's remote MCP server.
 
 ## What's included
 
-| File              | Purpose                                                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugin.json`     | Agent Plugins manifest. OpenAI listing fields live under `extensions["com.openai"]`, Claude-only fields under `extensions["com.anthropic"]`. |
-| `mcp.json`        | The Layer MCP server: `https://mcp.app.layer.ai/mcp`, Streamable HTTP.                                                                       |
-| `skills/layer/`   | Onboarding skill: the generate loop, model choice, Creative Unit spending, and routing to the craft skills.                                  |
-| `skills/layer-*/` | Craft skills: sprites, tilesets, textures, video, audio, game UI, UA creatives, and more.                                                    |
+| File            | Purpose                                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugin.json`   | Agent Plugins manifest. OpenAI listing fields live under `extensions["com.openai"]`, Claude-only fields under `extensions["com.anthropic"]`. |
+| `mcp.json`      | The Layer MCP server: `https://mcp.app.layer.ai/mcp`, Streamable HTTP.                                                                       |
+| `skills/layer/` | Onboarding skill: the generate loop, model choice, Creative Unit spending, and routing to the craft skills.                                  |
+| `skills/*/`     | Craft skills: sprites, tilesets, textures, video, audio, game UI, UA creatives, and more.                                                    |
 
 ## Authentication
 

@@ -56,6 +56,9 @@ pre-commit hook does it for you.
 Starting a skill: `task new NAME=layer-something` writes the skeleton, then add it to a grouping in
 `skills.sh.json`. `task words` prints the body word count the budget is enforced against.
 
+Some skills also run in Layer's own agents, which adds a few rules: see
+[Skills Layer's product also runs](AGENTS.md#skills-layers-product-also-runs).
+
 A new or changed skill also needs the application test from
 [AGENTS.md](AGENTS.md#application-test-protocol): a clean-room agent runs a realistic task with only
 the skill installed, and its plan is graded against the public tool reference. Mechanical validation

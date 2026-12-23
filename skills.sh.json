@@ -10,7 +10,7 @@
     {
       "title": "Direction",
       "description": "Agree a look before generating at volume: moodboards, storyboards, colour, era, and framing.",
-      "skills": ["layer-art-direction"]
+      "skills": ["layer-art-direction", "color-theory"]
     },
     {
       "title": "Images",
@@ -40,7 +40,8 @@
         "layer-video-continuity",
         "layer-video-fixes",
         "layer-talking-characters",
-        "layer-audio"
+        "layer-audio",
+        "sound-design"
       ]
     },
     {

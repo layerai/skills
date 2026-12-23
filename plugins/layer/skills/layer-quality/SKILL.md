@@ -34,6 +34,8 @@ When rules exist, `score_files` queues the batch and `get_file_scores` reads the
 
 Three things about that contract are easy to get wrong and expensive to get wrong:
 
+- **`score_files` bills every file against every rule**, up to 100 files a call. Pass `rule_ids` to run only
+  the rules that matter. It takes images, video, 3D and PBR materials.
 - **`score_files` is asynchronous.** It returns as soon as the run is queued, not with results. Poll
   `get_file_scores` afterwards; a large request takes a few minutes.
 - **An empty `scores` list means not judged yet, not a zero.** Treating the queue acknowledgement as
@@ -57,8 +59,21 @@ brief item by item:
 - The **intended use**: an icon judged at its target size, a texture judged tiled at 3x3, a loop
   judged across its seam, a background judged with a character on it. Judging an asset out of its
   context is how defects reach delivery.
+- The **places where two things meet**. Zoom in on hand and prop, feet and ground, strap and body.
+  Generators draw each object well and fail at the contact. Count fingers, limbs and wheels, and check
+  that every part is held up by something.
+- The **source**, item by item, when a character or product was given: shape, parts, colours, lettering.
+  In a sheet or board, judge every panel on its own, because one impossible panel hides in a good
+  average.
 - The **set**, not the item. For anything that belongs to a group, lay the candidates out together.
   Drift between siblings is invisible one at a time and obvious side by side.
+
+Judge what came back, not what the prompt asked for. Whoever wrote the prompt tends to see the
+intention, so where a fresh agent is available, give it the brief and the image but not the prompt. A
+high automated score does not settle it either: read the rationale, and still look.
+
+A clip cannot be judged from its first frame. Sample it as `layer-video` describes, and say which parts
+of it nobody checked, sound included.
 
 ## Choosing from a batch
 
@@ -69,6 +84,17 @@ repeat across the rest of the set.
 When no candidate is close, the fix is the prompt, not another batch. Two identical rerolls in a row
 mean the prompt is underspecified: go back to what the prompt failed to name (framing, lighting,
 background treatment) rather than spending again on the same string.
+
+Write the pass or fail lines before generating, then change one thing per round: a clause, a reference,
+or the model. Changing three at once hides which one helped. When the same line fails twice under
+different fixes, change model or ask the user. Do not reword it again.
+
+## Comparing models
+
+When the user asks which model is better, hold the prompt, references, batch size and criteria fixed,
+and match size as closely as each model allows. A seed does not carry between models. Lay the results
+side by side with `compose_image`, which spends no Creative Units, look at each one full size too, and
+report price, criteria passed and how many samples that rests on. One image each shows very little.
 
 ## Report honestly
 
@@ -120,6 +146,7 @@ recorded or the workflow clearly expects it, since it is visible to the whole te
 - Hard-coding a status name or id instead of reading `list_file_statuses`.
 - Judging an icon, texture, or loop outside the context it ships in.
 - Reviewing set members one at a time, so drift goes unnoticed.
+- Passing a hand, grip or footing seen only at thumbnail size.
 - Picking the most striking candidate rather than the one matching the brief.
 - Rerolling an underspecified prompt a third time instead of fixing it.
 - Delivering silently around a known defect.

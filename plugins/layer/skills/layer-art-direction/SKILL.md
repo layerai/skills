@@ -44,8 +44,16 @@ ways, from flat vector to painterly realism" is a moodboard. Four unrelated imag
 Vary one axis at a time. A board that changes style, subject, and palette together cannot tell you
 which change the user responded to, which is the entire point of making one.
 
+Make the options exclude each other. Before proposing, name the obvious look for the brief and go past
+it; if choosing A does not rule out B, they are one direction. Give each a line on when it wins and
+when it fails, and allow "none of these". Keep the rejects: "not this" steers later prompts too.
+
 Present the options and ask which direction to pursue. Then anchor everything after it to the chosen
 one with `reference_image`, or train it if the project will run for months (`layer-reference-sets`).
+
+Before scaling up, check the direction took. Render the same subject once more from a plain prompt, facts
+and genre only, on the same model. If the directed version does not differ at a glance in line, palette
+or light, the model ignored the direction: replace adjectives with concrete rules and rerun.
 
 ## Colour
 

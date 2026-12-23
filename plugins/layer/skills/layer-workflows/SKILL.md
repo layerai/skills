@@ -23,7 +23,8 @@ gap.
 ## Check for one first
 
 Before building a multi-step sequence out of model runs, call `list_workflows` with the workspace id
-and the `fulltext` filter set to what the user is trying to make. Results come back ordered by
+and `filter.fulltext` set to what the user is trying to make. It lists published workflows only, so a
+draft the user mentions will not appear until they publish it. Results come back ordered by
 relevance. A studio that has a published pipeline for character turnarounds does not want an
 improvised one, and the improvised version will not match the assets already in the game.
 
@@ -52,7 +53,9 @@ that completes with a wrong input still costs full price.
 executing. Present it as a table: what the workflow produces, which workspace pays, price against
 balance. Above 20 CUs, ask and wait for an explicit yes.
 
-`run_workflow` returns a `run_id` and `poll_interval_seconds`. `get_workflow_run` reports status
+`run_workflow` takes `inputs` as a JSON **string**, not an object: serialise it yourself. It returns a
+`run_id`. Call `get_workflow_run` with `wait_seconds: 25`, which holds until the run or a step changes,
+and call again while it is in progress. It reports status
 through `PENDING`, `RUNNING`, then `SUCCESS`, `FAILURE`, or `CANCELLED`, and reports step information
 while running.
 
@@ -64,14 +67,14 @@ releases reserved Creative Units; units already consumed are not refunded.
 
 "Run our character turnaround pipeline on this concept."
 
-1. `list_workflows` with `fulltext: "turnaround"`, which returns the workflow and its input schema.
+1. `list_workflows` with `filter.fulltext: "turnaround"`, which returns the workflow and its input schema.
 2. Read the schema. It wants a `character_image` file id, a `view_count` integer, and an optional
    style.
 3. The concept came from an earlier run, so it already has a `file_id`. No upload needed.
 4. `estimate_workflow_price` with those inputs. It returns 34 CUs against a balance of 900, which is
    over the gate, so present the table and wait for an explicit yes.
-5. `run_workflow`, with a `session_name` so the outputs group in the Layer app.
-6. `get_workflow_run` at `poll_interval_seconds`, reporting "3 / 7 steps" as it goes.
+5. `run_workflow`, with those inputs as a JSON string and a `session_name` so the outputs group in the Layer app.
+6. `get_workflow_run` with `wait_seconds: 25`, reporting "3 / 7 steps" as it goes.
 7. On `SUCCESS`, present the outputs as a table with links. Each output carries a `file_id` that can
    feed the next run directly.
 
@@ -80,6 +83,7 @@ releases reserved Creative Units; units already consumed are not refunded.
 - Improvising a multi-step sequence from model runs without checking `list_workflows` first.
 - Guessing inputs from the workflow's name instead of reading its schema.
 - Passing a `base_model_id` to a style input that wants a reference set `set_id`.
+- Passing `inputs` as an object instead of a JSON string.
 - Passing a URL where the schema declares a file id.
 - Executing without an estimate, or clearing 20 CUs without an explicit yes.
 - Polling a long run silently, with no step progress reported.

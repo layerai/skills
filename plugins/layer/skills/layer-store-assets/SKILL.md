@@ -68,7 +68,7 @@ as `init_image`, and both `width` and `height` set; with either missing and an i
 the output takes the master's shape. If the master is too small for the largest size, upscale it
 (`use_case: "upscaling"`) rather than regenerating.
 
-The logo is the user's file, uploaded once with `request_file_upload_url`, never generated: models
+The logo is the user's file, uploaded once as a PNG with `request_file_upload_url`, never generated: models
 degrade lettering. Place it with `compose_image` in a box sized for that capsule using `fit_and_pad`,
 key art underneath with `fit_and_crop`. On the smallest capsule the logo is the asset, so give it
 most of the frame and check it at display size.

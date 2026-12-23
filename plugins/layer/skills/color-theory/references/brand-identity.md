@@ -4,7 +4,7 @@ Color as identity: the signature color, the brand palette system, and the discip
 
 ## Why the signature color is a strategic asset
 
-Color is the fastest identity carrier a brand has: published studies put color's share of snap judgments about products at 60–90%, and consistent color use lifts brand recognition on the order of 80%. The strongest brands become near-synonymous with a color, which is the goal state: the color alone, at a distance, on a shelf or a store page, retrieves the brand.
+Color is the fastest identity carrier a brand has: people often recognize a familiar brand from its color before they can read the name. (The often-repeated "color raises recognition by 80%" is usually quoted without a source; do not cite it.) The strongest brands become near-synonymous with a color, which is the goal state: the color alone, at a distance, on a shelf or a store page, retrieves the brand.
 
 Two consequences:
 

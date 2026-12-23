@@ -14,7 +14,8 @@ one known way, not one beautiful ad. A batch where every image changes the chara
 the background at once cannot tell the user anything when one of them wins.
 
 Generation mechanics and the spend gate are in the `layer` skill, prompt craft is in `layer-image`,
-motion is in `layer-video`, and assembly with end cards is in `layer-video-timeline`. Exact copy on
+motion is in `layer-video`, and assembly with end cards is in `layer-video-timeline`. Ads that show the
+game being played are `layer-ua-video`. Exact copy on
 an image is `layer-typography`. This skill covers how those combine into a creative test.
 
 If a sibling skill named here is missing from your available skills, ask the user to install it
@@ -79,8 +80,17 @@ The hook has to land in the opening seconds, so the motion prompt leads with the
 an establishing move: "the tower topples toward the camera in the first second" rather than "slow
 push in on a village, then the tower falls". Clip length and loop behaviour are in `layer-video`.
 
+Frame one should already show the premise, with no logo intro in front of it.
+
 Assemble shots, logo, music, and a held CTA end card with `render_video_timeline`; the card carries
 exact text, never generated lettering.
+
+## Variants of a video the user already has
+
+Render every variant from the original file, never from another variant, and write down what must not
+change. Swap the hook, the CTA or the end card on the timeline: that leaves the footage untouched. A
+generative edit of real gameplay can alter the interface or the mechanics, so say when one was used and do
+not present it as capture. When one cell fails, redo that cell only.
 
 ## Pricing a batch
 
@@ -106,7 +116,7 @@ static."
 5. `render_text` for the headline and CTA once per ratio; `compose_image` onto each of the six
    frames, named `H1-V1-C1-1x1` and so on.
 6. For motion: the user picks one static. Its 9:16 frame goes to `image_to_video` as `first_frame`
-   with `duration_seconds` set (filter `fixed_duration: true` so the model honours it),
+   with `duration_seconds` set to a length `get_model` lists for the model,
    then `render_video_timeline` adds the logo and a held CTA card.
 7. Before step 3, estimate every kind (statics, reframes, video, timeline), present the total, and
    wait for a yes above 20 CUs.

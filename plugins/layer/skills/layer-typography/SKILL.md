@@ -28,18 +28,22 @@ gap.
 
 ## Quick reference
 
-| Need                                       | Route                                                                |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| Exact copy, brand font, editable later     | `render_text`, then `compose_image` over the art                     |
-| Lettering that is part of the illustration | A generation (`layer-image`)                                         |
-| Change words already baked into an image   | `list_models` with `filter.use_case: "edit_text"`                    |
-| Brand font on the user's disk              | `request_file_upload_url`, then pass the `file_id` as `font_file_id` |
-| Brand font at a public URL                 | `upload_file`                                                        |
-| No font file                               | `font_family`: a standard font or a Google Fonts family name         |
+| Need                                       | Route                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------- |
+| Exact copy, brand font, editable later     | `render_text`, then `compose_image` over the art                 |
+| Lettering that is part of the illustration | A generation (`layer-image`)                                     |
+| An SVG version of set type                 | The `image.vectorize` preset on the render; billed, and a trace  |
+| Change words already baked into an image   | `list_models` with `filter.use_case: "edit_text"`                |
+| Brand font already in Layer                | `get_reference_set`: the font in `brand_assets` has a `file_id`  |
+| Brand font only on the user's disk         | The user adds it in the Layer app; MCP uploads refuse font files |
+| No font file                               | `font_family`: a standard font or a Google Fonts family name     |
 
 ## Setting the type
 
-Upload the brand font before anything else. A `font_file_id` takes precedence over `font_family`, and
+Find the brand font before anything else. It is usually in the workspace's brand reference set:
+`list_reference_sets`, then `get_reference_set`, whose `brand_assets` hold the logo and font files. If it is
+not there, ask the user to open that set in the Layer app and add the font under its brand assets, because the
+MCP upload tools refuse font files. A `font_file_id` takes precedence over `font_family`, and
 `font_weight` (100 to 900 in steps of 100, 400 regular, 700 bold) picks the face inside that file,
 with `italic` for the italic face. Without a file, `font_family` falls back to a named family, which
 is a different typeface from the brand's even when it looks close. Tell the user when that happens.
@@ -98,14 +102,14 @@ by letter. If it misspells twice, remove the old text to a clean plate instead (
 
 "Put our title 'Ember Vale' in our brand font on this key art, with 'Pre-register now' under it."
 
-1. The key art came from an earlier run, so it has a `file_id` (1920 x 1080). The font is a local
-   `.otf`: `request_file_upload_url`, complete the two-step upload, keep the `file_id`.
-2. `render_text` for the title: `font_file_id`, `font_weight: 700`, `font_size: 160`, `color:
+1. The key art came from an earlier run, so it has a `file_id` (1920 x 1080). `get_reference_set`
+   on the studio's brand set returns the `.otf` in `brand_assets`: keep its `file_id`.
+2. `render_text` for the title: `text: "Ember Vale"`, `font_file_id`, `font_weight: 700`, `font_size: 160`, `color:
 "#FFF4E0"`, a 1200 x 240 canvas. If it is refused, read the size it needs and widen the canvas.
 3. `render_text` the same title in `#1A0F08` for the shadow.
 4. `render_text` the CTA: `font_size: 56`, `background_color: "#000000B3"` for a translucent plate,
    a 640 x 112 canvas.
-5. `compose_image` with four layers, bottom first: the key art with no anchors; the shadow anchored
+5. `compose_image` with four `layers`, each `{file_id, anchors, width, height}`, bottom first: the key art with no anchors; the shadow anchored
    `top: 124`, `left: 364`, width 1200, height 240; the title at `top: 120`, `left: 360` over it;
    the CTA anchored `bottom: 96`, `left: 640`, width 640, height 112, each text layer `fit_and_pad`.
 6. View the result at the size the user will deliver it. No step here spent Creative Units, so no
@@ -114,6 +118,7 @@ by letter. If it misspells twice, remove the old text to a clean plate instead (
 ## Common mistakes
 
 - Rerolling a generation to fix a misspelled word instead of setting the text.
+- Trying to upload a .ttf or .otf over MCP, which is refused.
 - Substituting a named family for the brand font without telling the user.
 - A canvas far from the final text box, so the type is scaled soft or thin.
 - Shrinking `font_size` until refused text fits, rather than resizing the box or the copy.

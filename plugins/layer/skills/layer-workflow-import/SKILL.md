@@ -56,6 +56,9 @@ the two and wire through it.
 Static values must conform to their type's JSON schema in the system config. Where a port selects a
 model, discover it with `list_models` filtered by the use case that node serves.
 
+Do not copy guidance, step or strength numbers across unless the port means the same thing: the same
+number means something else on another model. Do not add enhancement steps the source never had.
+
 ## The loop
 
 1. `get_workflow_schema` for the workspace.
@@ -67,9 +70,9 @@ model, discover it with `list_models` filtered by the use case that node serves.
 5. `import_workflow` for real, with a clear `name` and a `description` that says where it came from.
    Pass `project_id` when the user wants it filed in a project.
 6. Prove it: upload a sample for each file input, `estimate_workflow_price`, confirm above 20 CUs, then
-   `run_workflow` with a `session_name` and poll. A graph that validates can still produce the
+   `run_workflow` with the inputs as a JSON string and a `session_name`, and poll. A graph that validates can still produce the
    wrong thing; look at the output.
-7. Report: the workflow id, what was mapped to what, and anything dropped or approximated.
+7. Report: the workflow id, what was mapped to what, and every setting or step dropped or approximated.
 
 `publish: false` keeps a draft instead of a runnable workflow, and is accepted even with validation
 problems. Use it only when the user wants to finish the graph by hand in the editor.

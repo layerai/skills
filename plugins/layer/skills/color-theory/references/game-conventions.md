@@ -25,9 +25,9 @@ These ladders are effectively standardized across the medium; players read them 
 
 Roughly 1 in 12 male players has some color vision deficiency, most commonly red-green.
 
-- **Never encode gameplay information in hue alone.** Pair every hue code with a second channel: value, shape, icon, pattern, or position. The rarity ladder works for deuteranopes because gold is lighter than purple, not because orange differs from green.
+- **Never encode gameplay information in hue alone.** Pair every hue code with a second channel: value, shape, icon, pattern, or position. The rarity ladder holds up for red-green deficiency only where neighboring tiers differ in lightness, so check green against orange in particular.
 - **Risk pairs:** red/green (the big one), green/brown, blue/purple, green/gray at low saturation. Safe workhorse pair: blue/orange: different hue family for every common deficiency AND naturally value-separated.
-- **The grayscale test doubles as the colorblind floor:** information that survives grayscale survives every deficiency.
+- **The grayscale test is a good colorblind floor, not a full check:** information that survives grayscale survives most deficiencies, but red-green color vision deficiency of the protan type darkens reds, so a red that reads mid-gray in the test can vanish on black. Check red-on-dark in a simulator.
 
 ## Actors vs environment
 

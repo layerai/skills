@@ -16,7 +16,7 @@ Layer already publishes six skills at
 [`layer.ai/.well-known/agent-skills/`](https://layer.ai/.well-known/agent-skills/index.json), served
 from the product and discoverable by any agent. They teach **platform mechanics**, REST first and
 MCP second: `layer-api-authentication`, `layer-connect-mcp`, `layer-generate-assets`,
-`layer-run-workflows`, `layer-train-reference-set`, `layer-manage-workspace`.
+`layer-run-workflows`, `layer-train-custom-style`, `layer-manage-workspace`.
 
 This repository does not duplicate them. It is the **craft layer above** them.
 
@@ -155,8 +155,9 @@ often necessary. An id passed to `run_model` is not.
 
 `estimate_model_run_price` and `estimate_workflow_price` cost nothing and return the price and the
 resulting balance together, so a separate `get_workspace` call is unnecessary. Above **20 CUs** the
-agent asks the user and waits for an explicit yes. The server states that threshold and states that
-it is not negotiable, so no skill here may raise it, and none may let a user raise it for a session.
+agent asks the user and waits for an explicit yes. That threshold is this
+pack's own rule. The server does not enforce it: Layer's instructions call estimating optional and say
+to follow the user's stated budget. No skill here may raise it.
 
 `allow_negative_balance` exists on some workspaces. It means the run will not be blocked. It does not
 mean the run is free, and a skill must never present it as headroom.
@@ -164,12 +165,14 @@ mean the run is free, and a skill must never present it as headroom.
 ### Poll at the returned interval
 
 `run_model` and `run_workflow` return `poll_interval_seconds`, typically 10. Poll at that
-value. Never a fixed sleep, never a tighter loop.
+value. Never a fixed sleep, never a tighter loop. `get_render_run` and `get_training_run` return no
+interval: every 10 and every 30 seconds. `get_workflow_run` takes `wait_seconds`, at most 25.
 
 ### Uploads
 
 `request_file_upload_url` for local bytes (signed URL, two-step resumable). `upload_file` only when
-the file is already at a public http(s) URL. Upload before generating. `file_id` values are reusable
+the file is already at a public http(s) URL. Both take images, audio, video and meshes, and refuse
+fonts, SVG and PSD. Upload before generating. `file_id` values are reusable
 across runs, and an output asset from a completed run carries a `file_id` that feeds the next run
 directly, so re-uploading a generated asset is always a mistake.
 
@@ -282,7 +285,7 @@ a new or changed skill, run the application test.
    - A tool or parameter name that does not exist. One invented name fails the run.
    - A `base_model_id` asserted as a constant instead of discovered, outside the sanctioned
      utilities.
-   - An `execute_*` with no `estimate_*` before it, or a spend over 20 CUs with no confirmation.
+   - A `run_*` or `render_*` with no `estimate_*` before it, or a spend over 20 CUs with no confirmation.
    - A fixed sleep instead of `poll_interval_seconds`.
    - A generation that consumes a local file without uploading it first, or a re-upload of an asset
      that already has a `file_id`.

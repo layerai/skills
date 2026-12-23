@@ -44,8 +44,16 @@ ways, from flat vector to painterly realism" is a moodboard. Four unrelated imag
 Vary one axis at a time. A board that changes style, subject, and palette together cannot tell you
 which change the user responded to, which is the entire point of making one.
 
+Make the options exclude each other. Before proposing, name the obvious look for the brief and go past
+it; if choosing A does not rule out B, they are one direction. Give each a line on when it wins and
+when it fails, and allow "none of these". Keep the rejects: "not this" steers later prompts too.
+
 Present the options and ask which direction to pursue. Then anchor everything after it to the chosen
 one with `reference_image`, or train it if the project will run for months (`layer-reference-sets`).
+
+Before scaling up, check the direction took. Render the same subject once more from a plain prompt, facts
+and genre only, on the same model. If the directed version does not differ at a glance in line, palette
+or light, the model ignored the direction: replace adjectives with concrete rules and rerun.
 
 ## Colour
 
@@ -84,11 +92,12 @@ its clip. Plan for the second when the board is heading for `layer-video`.
 1. Translate the brief. Ask what the game's tone is and turn their answer into production terms,
    reading the translation back for correction.
 2. One moodboard run: one prompt, four directions along a single axis (rendering style), same
-   subject, same palette. Cheap, under the gate.
+   subject, same palette. `estimate_model_run_price` first, even when it will be cheap.
 3. They pick one. That image is now the anchor.
 4. Write the beats as a list, confirm each advances the story, then storyboard as separate images,
-   each attaching the anchor as `reference_image`.
-5. Approve the panels, then animate each as `image_to_video` (`layer-video`) and assemble with
+   each attaching the anchor as `reference_image`. Estimate one panel, multiply by the count, and above
+   20 CUs wait for an explicit yes.
+5. Approve the panels, estimate the clips the same way, then animate each as `image_to_video` (`layer-video`) and assemble with
    `layer-video-timeline`.
 
 ## Common mistakes

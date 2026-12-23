@@ -15,11 +15,17 @@ run, and each takes the previous stage's output `file_id` as input.
 | Stage                            | `filter.use_case` | Input                              |
 | -------------------------------- | ----------------- | ---------------------------------- |
 | Mesh from a description          | `text_to_3d`      | prompt                             |
-| Mesh from concept art            | `image_to_3d`     | `init_image` or `reference_image`  |
+| Mesh from concept art            | `image_to_3d`     | `init_image`, one or several views |
 | Cleaner topology, lower count    | `remesh`          | `init_mesh`                        |
+| A new UV layout                  | `uv_unwrap`       | `init_mesh`                        |
 | New surfaces on an existing mesh | `retexture`       | `init_mesh`, often `texture_image` |
+| Split into parts                 | `segment`         | `init_mesh`                        |
 | Skeleton and weights             | `rig`             | `init_mesh`                        |
 | Motion on a rigged mesh          | `animate`         | rigged `init_mesh`                 |
+
+The order matters: shape, then `remesh`, then `uv_unwrap`, then `retexture`, and `rig` last, on the
+topology that ships. A remesh after rigging can lose the rig, and one after texturing can lose the
+textures. Read each model's description for what it keeps.
 
 The loop and the spend gate are in the `layer` skill. If a sibling skill named here is missing from
 your available skills, ask the user to install it (`npx skills add layerai/skills --skill <name>`);
@@ -32,8 +38,21 @@ inherits its silhouette and surface detail from the reference, so approving a st
 `layer-image` costs one cheap image run and removes most of the iteration from an expensive 3D one.
 
 The reference image should show the subject clean: isolated on a plain background, lit evenly, in a
-three-quarter view that reveals depth. A dramatic, heavily shadowed key art frame makes a worse
-reference than a plain orthographic-ish view, because the model reads shadow as geometry.
+three-quarter view that reveals depth. A character that will be rigged is the exception: send a front
+view in a neutral pose, limbs apart. A dramatic, heavily shadowed key art frame makes a worse
+reference than a plain orthographic-ish view, because the shadow ends up in the mesh or its texture.
+
+Many image-to-3D models build from the image and the settings alone and never receive the prompt; the
+`prompt_guide` from `get_model` says so. Fix the still, not the wording.
+
+When the hidden sides matter, send several views where the model's `init_image` slot allows them. Make
+them from the approved still with `multi_angle` (`layer-image-editing`). Every view needs the same pose,
+hands included, at one scale and one light: hands that differ between views can grow extra fingers. Where
+the model lists `init_image_views`, tag each file with its `view`; otherwise send the front first.
+
+To lift a prop out of a scene, isolate it with an `image_editing` run first: name the object, ask for the
+same colours, materials and proportions on white, and name whatever rests on it or touches it as
+excluded. One object per run.
 
 `text_to_3d` is right when nothing exists yet and the shape is simple or generic enough to describe.
 
@@ -42,18 +61,25 @@ reference than a plain orthographic-ish view, because the model reads shadow as 
 The engine target changes the request, so state it rather than accepting defaults:
 
 - **Topology**: `quad_mesh` where the asset will be sculpted, deformed, or subdivided downstream.
-  Triangles are fine for a static prop that ships as-is.
+  Triangles are fine for a static prop that ships as-is. GLB stores only triangles, so deliver FBX
+  when the quads matter, and count a quad as two triangles against a triangle budget.
 - **Budget**: a `face_limit` reflecting the platform. A hero prop on desktop and a background prop on
   mobile are different requests, and remeshing later costs another run.
 - **Surfaces**: `pbr_materials` and `include_textures` when the asset goes into a lit scene. Without
   them you get geometry and a flat surface, which reads as broken in an engine.
 
+Where `get_model` reports `capabilities.draft`, `draft: true` returns a cheaper, untextured mesh. Use it to
+settle the shape, then finish the keeper with a second run: `base_model_id` from the draft's
+`draft.completion_base_model_id`, and the draft's file as a guidance file of its
+`draft.completion_guidance_type`.
+
 The per-model inference schema is the authority on which of these apply, so read `get_model`
-before composing the run.
+before composing the run. Check PBR results under the engine's own light: glaze and lacquer can come back
+as metal.
 
 ## Describing geometry
 
-3D prompts reward structural language and ignore atmosphere. Lighting, mood, and camera belong to an
+This applies to `text_to_3d`. 3D prompts reward structural language and ignore atmosphere. Lighting, mood, and camera belong to an
 image prompt and do nothing here, because the mesh carries no lighting.
 
 Name the form: overall silhouette, proportions, how parts join, surface material, and the level of
@@ -68,10 +94,21 @@ generated meshes fail, so plan to model those separately or accept them as fused
 
 `rig` produces a skeleton and weights, and it expects a mesh in a neutral, limbs-apart rest pose. A
 mesh generated in a dynamic action pose rigs badly, so generate the rest pose first and animate into
-the action.
+the action. Where the model lists it, set `pose_mode` to `A_POSE` or `T_POSE` rather than describing the
+pose.
+
+Check the body plan before promising a creature: some riggers take only humanoids, and the model
+description says so. Rig with empty hands and attach weapons to a hand bone in the engine, since a held
+prop gets skinned to the arm and bends with it. Where `get_model` lists `skeleton_templates`, pass the one
+the user's engine expects as `skeleton_template` (`UE5_MANNEQUIN`, `UNITY_HUMANOID`, `MIXAMO`).
 
 `animate` needs a rigged mesh, so the two run in order. Where a model offers named motion presets,
 those are more reliable than describing the motion in prose.
+
+Some `animate` models also take a performance: a clip as `init_video` beside the mesh. Find them with
+`filter.guidance_file_types: ["init_mesh", "init_video"]`. Use one performer, whole body and feet in
+frame, a static camera, trimmed to the move. Without footage, generate the performance as a video first,
+so the user can approve the motion before it is applied. Then check foot contact and facing.
 
 ## Worked example
 
@@ -80,19 +117,22 @@ those are more reliable than describing the motion in prose.
 1. The concept exists from an earlier image run and already carries a `file_id`.
 2. `list_models` with `filter.use_case: "image_to_3d"` and
    `filter.capabilities: {textures: true}` (an object of booleans, not a list of names).
-   Take the first result, then `get_model` for the fields it accepts.
-3. `estimate_model_run_price` with the concept as `image_to_3d` input, `pbr_materials` and
+   Take the first result, then `get_model` for the fields it accepts, `face_limit` among them: set the
+   count here, because a remesh afterwards can lose the textures.
+3. `estimate_model_run_price` with the concept as `init_image`, `pbr_materials` and
    `include_textures` on, `quad_mesh` off for a static prop, and a `face_limit` matched to mobile. 3D
    runs are expensive, so expect this to clear 20 CUs and ask before proceeding.
 4. Execute, poll at `poll_interval_seconds`.
 5. Inspect the result before chaining. If the silhouette is right but the count is too high, the next
-   run is `remesh` on the output `file_id`, not a regenerate.
+   run is `remesh` on the output `file_id`, not a regenerate. Then check the textures, and `retexture` if
+   they were lost.
 
 ## Common mistakes
 
 - Using `text_to_3d` when concept art exists or could be generated cheaply first.
 - Feeding a dramatic, shadow-heavy key art frame as the 3D reference.
-- Writing an image prompt (lighting, mood, camera) for a mesh.
+- Writing an image prompt (lighting, mood, camera) for a mesh, or any prompt for a model that ignores it.
+- Sending views of one character with different hand poses.
 - Leaving topology, budget, and materials unspecified, then remeshing in a second paid run.
 - Rigging a mesh generated in an action pose.
 - Regenerating from scratch when `remesh` or `retexture` would fix the actual defect.

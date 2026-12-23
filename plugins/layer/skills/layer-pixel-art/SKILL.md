@@ -37,39 +37,52 @@ Both, every time, as numbers.
 
 The defects are predictable, so name them as exclusions: no anti-aliasing, no blur, no gradients, no
 soft shadows, hard-edged pixels only, one pixel per cell. Where the model declares `negative_prompt`,
-put them there instead. Also state the background: "isolated on transparent background" or "flat
-single-colour background", since a generated backdrop has to be cut out and pixel art does not
-survive a sloppy cut.
+put them there instead. Also state the background: "flat single-colour
+background", in a colour the sprite does not use, with `remove_background: true` on the run. A generated
+scene has to be cut out, and pixel art does not survive a sloppy cut.
 
 ## Sprite sheets and walk cycles
 
-Do not ask one generation for a sheet of frames. Models produce a grid of loosely related drawings,
-and the character changes between cells, which is exactly what a sheet must not do.
+Ask for the whole cycle as **one sheet in one generation**. Frames painted together share one pixel
+grid, one palette, one scale and one ground line. Frames generated apart each get their own, and the
+sprite shimmers and bobs when it plays.
 
-The working sequence:
+1. Generate and approve **one** sprite first: the idle or standing pose, in the cycle's view.
+2. Generate the sheet with the approved sprite attached as `reference_image`. Put these in the prompt:
+   - **The grid**: "exactly 4 equal cells, 2 columns by 2 rows, no divider lines". Pick a canvas the cells
+     divide evenly, and cells the pixel grid divides evenly: 1024 px in 2 columns is 512 px a cell, so
+     a 32x32 sprite is drawn in 16 px blocks.
+   - **Every pose, in order**, described by its limbs: "cell 1: near leg forward on its heel, far leg
+     back". "Walking" is not a pose. In a side view say near and far leg, not left and right.
+   - **The ground and the scale, as numbers**: "the standing foot rests on row 30 of 32, counted from the
+     top, and the head is 9 rows tall, in every cell". Take the head height from the approved sprite. "Same size and position" gives the model nothing to measure.
+     A pose in the air gets a foot row of its own.
+   - **Room for the longest reach**, so a sword or a stride never crosses into the next cell.
+3. `split_sprite_sheet` with the same `columns` and `rows`. Add `gif_fps` for a looping preview, and
+   `gif_animation_per_row`, which more than one row requires: `true` when each row is its own action,
+   `false` when the grid is one cycle. It costs no Creative Units.
+4. Watch the loop. When the feet slide, the size pulses or two cells show the same pose, reroll the sheet
+   with that instruction made firmer.
 
-1. Generate and approve **one** frame: the idle or contact pose, isolated on transparent.
-2. Generate each remaining frame separately, with the approved frame attached as `reference_image`,
-   and describe only what changed: "same character, same palette, same 32x32 grid, left leg forward
-   mid-stride, right arm back."
-3. Review the frames as a set and reroll the ones that drifted.
-4. `pack_sprite_sheet` to assemble them into a uniform-cell sheet. Its input schema is the
-   authority on the argument shape, so read it rather than assuming the parameter name.
+Start with four frames: contact and passing for one leg, then contact and passing for the other. All four on
+one leg is only half a walk, and the legs jump when it loops. Eight frames add the down and up poses for
+each leg; go there only if the motion needs it.
 
-Give every frame one delivery canvas: `output_fit` with `canvas: "FIXED"`, the sprite's `width` and
-`height`, and `anchor: "BOTTOM_CENTER"`, so each sprite stands on the same point of a same-sized
-canvas and the set shares one sprite size. `pack_sprite_sheet` only centres frames; it does not align
-ground lines, so a frame delivered without a shared canvas bobs when the sheet plays.
-
-Every frame after the first references **frame one**, not the frame before it. Chaining each frame
-off the last one compounds drift, so by frame four the knight is a different knight.
+**Frame by frame is the fallback**, for changing one bad frame or when one sheet cannot hold the frames
+at the size they need. Edit every frame from the **approved sprite**, never from the frame before it, since
+chained edits drift. Name only the pose change, and keep the same `width`, `height` and `batch_size: 1`.
+Then `pack_sprite_sheet` assembles them. It centres each frame in its cell and does not line up the
+ground, so check the feet across the row.
 
 When a trained pixel style is in play, attach it as `reference_sets` and omit `base_model_id`
-entirely, so the server picks a model that can apply it. Use the same set, the same weight, and the
-same reference frame on every frame of the cycle.
+entirely, so the server picks a model that can apply it.
 
-A four-frame cycle (contact, down, passing, up) reads as motion and is far more reliable than eight.
-Start there and add frames only if the motion needs them.
+## Down to the real size
+
+The model draws a 32x32 sprite as large blocks on a big canvas. Keep that full-size file until last.
+`output_fit` and `compose_image` resize smoothly and blur the blocks together, so do not use them to
+reach 32x32. Do the final reduction with nearest-neighbour scaling in the user's own image tool or
+engine, by the exact block size.
 
 Going the other way, `split_sprite_sheet` cuts a user's existing sheet into individual frames, which
 is the way to edit one frame of a sheet without touching the others. Leave `trim_transparent` off for
@@ -90,25 +103,33 @@ grid, palette, and hard edges still applies.
 
 "A 32x32 walk cycle for our knight sprite."
 
-1. Generate the contact pose. `list_models` with `filter.use_case: "text_to_image"`, take the
-   first result, then prompt: "32x32 pixel art sprite of an armoured knight, side view, contact pose
-   with left foot forward, limited 16-colour palette, 16-bit era shading, hard-edged pixels, no
-   anti-aliasing, no blur, no gradients, isolated on transparent background."
-2. Approve one. This frame is now the reference for everything else.
-3. Three more runs, one per remaining frame, each attaching the approved frame as `reference_image`
-   and naming only the pose change. Every run, the first included, carries the same `output_fit`
-   (`FIXED`, 32x32, `BOTTOM_CENTER`).
-4. Check the four together for drift in palette, height, and armour detail. Reroll any that moved.
-5. `pack_sprite_sheet` with the four `file_id` values, which returns the sheet on a transparent
-   background.
+1. `list_models` with `filter.use_case: "text_to_image"` and `filter.capabilities: {image_editing: true}`,
+   so the model also takes a reference. Take the first result. The standing sprite's prompt is: "32x32
+   pixel art sprite of an armoured knight, side view facing right, standing, limited 16-colour palette,
+   16-bit era shading, hard-edged pixels, no anti-aliasing, no blur, no gradients, on a flat magenta
+   background". Set `remove_background: true`, 1024 x 1024.
+2. Before running anything, `estimate_model_run_price` for the sprite and for the sheet in step 3, both with
+   `remove_background: true`. The sheet's price is provisional until the sprite exists. Present the total,
+   and above 20 CUs wait for an explicit yes. Then run the sprite and approve one.
+3. Estimate the sheet again with the approved sprite as `reference_image`, then run it at 1024 x 1024 with
+   `remove_background: true` and the same look wording, plus: "Walk cycle, exactly 4 equal cells, 2
+   columns by 2 rows, no divider lines. Cell 1: near leg forward on its heel, far leg back. Cell 2:
+   weight on the straight near leg, far leg bent and swinging past it. Cell 3: far leg forward on its heel,
+   near leg back. Cell 4: weight on the straight far leg, near leg bent and swinging past it. Standing
+   foot on row 30 of 32 from the top and head 9 rows tall in every cell." Use `batch_size: 2`, to have a choice.
+4. `split_sprite_sheet` with `columns: 2`, `rows: 2`, `gif_fps: 8`, `gif_animation_per_row: false`.
+5. Watch the GIF for sliding feet, a changing palette or missing armour. Reroll the sheet if it moved.
+6. Hand over the four frames and the sheet at full size, with the 16 px block size stated for the
+   nearest-neighbour reduction to 32x32.
 
 ## Common mistakes
 
 - Omitting the grid size, then trying to downsample a soft image into pixels.
-- Asking one generation for a whole sprite sheet.
-- Frames on differently sized canvases, so the feet jump between cells.
+- Asking for a sheet with no cell count, poses, ground row or scale.
+- Shrinking to the final size with `output_fit` or `compose_image`, which blurs the pixels.
 - Forgetting the anti-aliasing and blur exclusions, which are the defaults being excluded.
-- Generating frames independently with no reference frame, so the character drifts.
+- Generating frames one at a time when one sheet would hold them, so grid and scale drift.
 - Generating an eight-frame cycle before a four-frame one works.
-- Accepting a generated background instead of asking for transparent.
+- Asking for a transparent background, which often comes back as a painted checkerboard. Use a flat
+  colour the sprite does not use, and remove it.
 - Packing a sheet by hand when `pack_sprite_sheet` produces uniform cells deterministically.

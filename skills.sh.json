@@ -61,8 +61,14 @@
     },
     {
       "title": "Marketing and live ops",
-      "description": "Creative that sells and sustains a game: user-acquisition ad matrices, store listing art, localised assets and dubs, and the upgrade chains and seasonal reskins a live game ships every week.",
-      "skills": ["layer-ua-creatives", "layer-store-assets", "layer-localization", "layer-live-ops"]
+      "description": "Creative that sells and sustains a game: user-acquisition ad matrices, gameplay-style video ads, store listing art, localised assets and dubs, and the upgrade chains and seasonal reskins a live game ships every week.",
+      "skills": [
+        "layer-ua-creatives",
+        "layer-ua-video",
+        "layer-store-assets",
+        "layer-localization",
+        "layer-live-ops"
+      ]
     },
     {
       "title": "Consistency and pipelines",

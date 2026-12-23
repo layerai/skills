@@ -73,6 +73,9 @@ The split can only separate what the scene already separates. Prompt the source 
   single tree that runs from the near edge into the far hills will be cut through.
 - **A quiet gameplay band.** Low contrast where characters stand, detail kept to the far layers and a
   sparse foreground silhouette.
+- **Without a loop, enough width.** Each layer is only as wide as the source, so a travelling camera
+  reaches the edge. Widen the scene first with `use_case: "reframing"`, to the scroll distance plus one
+  screen, then split it.
 - **For a loop, no unique landmark.** A lone castle on one plate repeats every screen width.
 
 ## Skyboxes

@@ -23,14 +23,14 @@ gap.
 
 ## Quick reference
 
-| Need                              | How                                                                               |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| A cast that holds its design      | Approved anchor attached as `reference_image`, model filtered for `image_editing` |
-| A cast that grows for months      | Train a reference set (`layer-reference-sets`)                                    |
-| Isolated sprite or prop           | Prompt a flat solid background and set `remove_background: true`                  |
-| A set sharing one size and ground | `output_fit: {canvas: "FIXED", width, height, anchor: "BOTTOM_CENTER"}`           |
-| Another angle of an approved one  | `camera` on a `multi_angle` model (`layer-image-editing`)                         |
-| Parts for Spine                   | Neutral, limbs-apart pose, then `split_into_layers` (`layer-image-editing`)       |
+| Need                              | How                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| A cast that holds its design      | Approved anchor attached as `reference_image`, model filtered for `image_editing`   |
+| A cast that grows for months      | Train a reference set (`layer-reference-sets`)                                      |
+| Isolated sprite or prop           | Prompt a flat solid background and set `remove_background: true`                    |
+| A set sharing one size and ground | `output_fit: {canvas: "FIXED", trim: true, width, height, anchor: "BOTTOM_CENTER"}` |
+| Another angle of an approved one  | `camera` on a `multi_angle` model (`layer-image-editing`)                           |
+| Parts for Spine                   | Neutral, limbs-apart pose, then `split_into_layers` (`layer-image-editing`)         |
 
 ## Characters and casts
 
@@ -54,6 +54,24 @@ seeds do not carry across prompts. Two things work:
 
 The first is right for a handful of assets this week. The second is right for a live game.
 
+Either way, write the set as a **baseline and a delta**. Look at the approved image, list what must not
+change (proportions, camera, light, named parts, colours), keep that text identical in every run, and
+vary only the last clause. Do not attach a `pose`, `depth` or `canny` map taken from the approved image
+when the pose is the thing changing: it holds the old one.
+
+For a cast that shares scenes, approve one lineup at a single scale, beside a door or a counter, and
+attach it whenever two or more appear. Separate anchors carry identity, not relative height.
+
+## Turnarounds and reference views
+
+Make every view from the approved hero, never from the previous view, so errors do not stack. Use a
+`multi_angle` model with `camera` (`layer-image-editing`) and one shared `output_fit`, then compare head
+and ground lines across the views. Add a close-up of the face or signature detail.
+
+Give later runs the separate views. The assembled sheet, made with `compose_image`, is for people: a
+model handed a grid may copy the grid. Check each view for an extra hand or a stray prop before reusing
+it, since every run that references it inherits the mistake.
+
 ## Props and sprite sets
 
 Anything the engine composites needs a clean edge. A prompt asking for a transparent background is
@@ -62,10 +80,17 @@ not a transparency setting, and can come back as a painted checkerboard. Ask for
 billed run (a model with native transparency returns its own alpha instead). Pass it to the estimate
 too.
 
-A set must also share a size. Set `output_fit` with `canvas: "FIXED"`, the delivery `width` and
-`height`, and `anchor: "BOTTOM_CENTER"`, so every sprite stands on the same point of the same canvas
-and the engine needs no per-asset offsets. Use `trim: true` instead when each asset should be cropped
-to its own bounds.
+Check the cutout over a strong colour and over dark, not on the thumbnail: stack it on a plain fill with
+`compose_image`, which spends no Creative Units. Look for pale fringes, and for glass, smoke or soft
+shadow that turned solid or vanished.
+
+A set must also share a size. Set `output_fit` with `canvas: "FIXED"`, `trim: true`, a `width` and
+`height` no smaller than the generated image, and `anchor: "BOTTOM_CENTER"`. The trim drops the empty
+margin, so every sprite's feet stand on the same point and the engine needs no per-asset offsets. By
+default nothing is resized and anything past the canvas is cut off, so to deliver smaller, scale the whole
+set down by one factor afterwards. `scale: "FIT_AND_PAD"` instead fills the canvas with each asset, which
+suits icons but makes a dagger as tall as a spear. For each asset cropped to its own bounds, use
+`trim: true` with no `canvas`.
 
 Hold a prop set together by naming its shared grammar in every prompt: view angle, outline weight,
 palette, material finish, and scale against a reference object ("a sword about as long as the hero
@@ -90,7 +115,7 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
    `filter.capabilities: {image_editing: true}` (an object of booleans, not a list of names). Take
    the first result.
 3. One run per NPC. Each attaches the hero as `reference_image`, sets `remove_background: true` and
-   `output_fit: {canvas: "FIXED", width: 1024, height: 1024, anchor: "BOTTOM_CENTER"}`, and puts role
+   `output_fit: {canvas: "FIXED", trim: true, width: 1024, height: 1024, anchor: "BOTTOM_CENTER"}`, and puts role
    and silhouette first: "Village blacksmith shopkeeper NPC, broad and short, heavy leather apron,
    arms folded. Full body, three-quarter front view, neutral standing pose, same rendering, line
    weight and palette as the reference. Flat solid grey background."
@@ -108,3 +133,5 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
 - Generating a rig-ready character in a pose where limbs occlude the torso.
 - Leaving background treatment unstated on an asset that will be composited.
 - Judging a cast member alone instead of beside the anchor.
+- Passing an assembled character sheet as a reference instead of its separate views.
+- Rewording the shared part of the prompt from one set member to the next.

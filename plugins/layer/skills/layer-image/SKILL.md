@@ -46,6 +46,13 @@ Aspect ratio and resolution are per-model contracts. Two models that both do tex
 about whether they take an aspect ratio string, explicit width and height, or a fixed set of named
 sizes, so read `get_model` rather than reusing the shape that worked last time.
 
+Set the ratio in those fields, never in the prompt: "cinematic" or "2.39:1" can paint black bars into
+the picture.
+
+Where the model lists `quality_levels`, explore on a low `quality`. A higher level or a larger size is a
+new picture, not a sharper copy of the draft, so once a frame is approved, upscale that file
+(`layer-image-editing`) instead of rerunning it.
+
 When the deliverable has a fixed ratio, filter for it. `filter.capabilities` is an object of
 booleans, not a list of names, so it is `{portrait_9_16: true}`: `square`, `portrait_9_16`,
 `landscape_16_9`, or `multiple_aspect_ratios` when the user will want several crops from one setup.
@@ -70,14 +77,22 @@ Three reference types steer a text-to-image run, all passed through `guidance_fi
 A reference is worth more than three adjectives. When a user has an image and is describing it in
 words, upload the image.
 
-Seeds make a run repeatable, which matters when iterating: hold the seed and change one clause to see
+A reference also lends everything it shows unless told not to. With more than one, give each a single
+job (subject, pose, style, light, palette or layout), name it by its place in the list, and say what to
+leave behind: "image 2 sets line and colour only; copy none of its characters, poses or lettering". The
+model's `prompt_guide` has its own way of naming references. Then check each one twice in the output:
+its job shows, and nothing else of it leaked in.
+
+Seeds make a run repeatable on models whose capabilities report `seed`, which matters when iterating: hold the seed and change one clause to see
 what that clause actually does. They do not make two different prompts consistent with each other.
 For a look held across a set, train it: see `layer-reference-sets`.
 
 ## Text in the image
 
 Most image models garble text. When the deliverable needs readable words, filter for a model whose
-description claims typography, keep the string short, and put it in quotes in the prompt. If it still
+description claims typography, keep the string short, and put it in quotes in the prompt. Give each
+string a position, and say it appears once with no other text. For a word that keeps breaking, spell it
+out letter by letter after the quoted string, and set `thinking_level: "high"` where the model has it. If it still
 fails after two attempts, stop rerolling: generate the art clean and composite the text, which is
 also what makes it editable and localisable later.
 
@@ -94,7 +109,7 @@ also what makes it editable and localisable later.
    into fog behind."
 4. `estimate_model_run_price` with `batch_size: 4`, to see four compositions of one idea.
 5. Under 20 CUs, so execute, then poll at `poll_interval_seconds`.
-6. Present all four. Pick one, hold its seed, and iterate one clause at a time.
+6. Present all four. Pick one, hold its seed if the model takes one, and iterate one clause at a time.
 
 ## Common mistakes
 
@@ -105,3 +120,5 @@ also what makes it editable and localisable later.
 - Using `batch_size` for N different assets. It makes variations of one prompt.
 - Chasing readable text through a sixth reroll instead of compositing it.
 - Stacking five style adjectives, which averages them into none of them.
+- Attaching several references without saying what each one is for.
+- Rerunning an approved draft at a higher `quality`, which draws a different picture.

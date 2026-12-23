@@ -24,7 +24,8 @@ Designed titles and logo reveals are `layer-motion-graphics`, one edit rendered 
 `{width, height, fps, tracks: [{id, name, items, transitions}]}`; an item is `{id, type, start_frame,
 duration_in_frames}` plus `file_id` or `slot`, and optionally `layout {left, top, width, height}`,
 `effects`, `start_from_in_seconds` to trim a clip's head, and `volume`; a `solid` takes `color`
-`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`.
+`{red, green, blue, alpha}`. The render returns a `generation_id` for `get_render_run`. Entrances, exits,
+loops and punch-ins on an item are in `layer-motion-graphics`.
 
 If a sibling skill named here is missing from your available skills, ask the user to install it
 (`npx skills add layerai/skills --skill <name>`); unattended, proceed from tool schemas and flag the
@@ -62,11 +63,35 @@ because mixing wipes, dissolves, and fades reads as unfinished rather than varie
 For a piece with a CTA, hold the end card long enough to read twice at the viewer's pace, not the
 editor's.
 
+## Cutting to a song
+
+No Layer tool returns beat times, so get them from the user, or from the section lengths when the track
+was made with a `composition_plan` (`layer-audio`). Plan each shot against a section or beat, and
+generate it a second or two longer than its slot so there is room to trim. An action's time inside the
+clip is the beat time minus the shot's start, plus any trimmed head. Lay the finished track once,
+unbroken, under the whole cut.
+
+## Sound
+
+Music sits under speech, not beside it. Start the bed at about a quarter of the voice's `volume` and
+adjust by ear. There is no volume automation, so split the bed where speech starts and ends and give the
+pieces short `fade_in_frames` and `fade_out_frames`. Put an effect on the exact frame of each visible hit.
+Generate the bed a few seconds longer than the cut, then use `start_from_in_seconds` to land its lift on
+the payoff. The render does not measure loudness, so say that check is still open if the platform sets a
+target.
+
 ## Overlays
 
 Text overlays must survive the platform. Keep titles and CTAs inside the safe area, well clear of the
 edges, since social players crop and overlay their own UI at top and bottom. Set type against a
 plate, a scrim, or a deliberately quiet part of the frame rather than over busy motion.
+
+With no spec from the user, use Meta's published margins for Reels ads as a fallback for 9:16: clear the
+top 14 percent, the bottom 35 percent and 6 percent on each side. On 1080x1920 that leaves y 270 to 1248
+and x 65 to 1015. Say it is a fallback, since platforms differ and change.
+
+Caption the finished cut once, after the mix, because a subtitle model transcribes whatever it hears
+(`layer-localization`). Then read every game and brand name back letter by letter.
 
 Generated video is the worst possible background for small text. Where the deliverable has more than
 a few words, favour a held frame or a plain plate behind them.
@@ -83,9 +108,11 @@ a few words, favour a held frame or a plain plate behind them.
    piece.
 4. `estimate_video_timeline_price` first. Present the table, and above 20 CUs wait for an explicit
    yes.
-5. `render_video_timeline`, then `get_render_run` at `poll_interval_seconds`.
-6. Watch the result end to end before delivering. Check the cut points, that the music resolves
-   rather than stopping dead, and that the CTA sits inside the safe area.
+5. `render_video_timeline`, then `get_render_run` every 10 seconds. It returns no interval of its own.
+6. Check the result before delivering: a frame inside each overlay's window and at every cut, that the
+   CTA sits inside the safe area, and that the message still reads with the sound off. A completed render
+   does not prove an overlay landed where it was sent. If you cannot watch or listen, ask the user to
+   check that the music resolves rather than stopping dead.
 
 ## Common mistakes
 
@@ -95,4 +122,4 @@ a few words, favour a held frame or a plain plate behind them.
 - Holding every shot for the same duration.
 - Mixing transition styles inside one piece.
 - Putting small text over busy generated motion, or outside the safe area.
-- Delivering a render without watching it end to end.
+- Delivering a render nobody has checked end to end, or not saying so.

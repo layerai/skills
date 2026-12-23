@@ -76,7 +76,7 @@ auto-length media is longer can price differently: estimate each distinct length
 above 20 CUs wait for an explicit yes.
 
 Render each variant with `render_video_timeline`, the same `template`, and that variant's slot maps;
-poll each `generation_id` with `get_render_run` at the returned interval. Pass `session_id` so the
+poll each `generation_id` with `get_render_run` every 10 seconds. Pass `session_id` so the
 batch lands on one board.
 
 `timeline_object_id` makes a render update an existing board timeline in place rather than placing a

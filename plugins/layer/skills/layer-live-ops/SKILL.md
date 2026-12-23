@@ -72,9 +72,10 @@ month should train the house style once and apply it, rather than re-anchoring e
 ## One canvas for the whole chain
 
 Items generated separately come back at different sizes and positions, and a store grid or upgrade
-screen shows the mismatch. Set `output_fit` on every run of a chain to the same `canvas: "FIXED"`
-`width` and `height`, with `anchor: "CENTER"` for icons or `"BOTTOM_CENTER"` for anything that stands,
-plus a little `padding`. Every tier then lands at one sprite size.
+screen shows the mismatch. Generate every tier at one size, then set the same `output_fit` on every run:
+`canvas: "FIXED"`, the delivery `width` and `height`, and `scale: "SHRINK_AND_PAD"`. Each tier shrinks by the
+same factor and keeps the framing it inherited from the tier before. Without `scale` the canvas crops
+the image instead of shrinking it, and with `trim: true` a tier that grows a crest shrinks its shield.
 
 ## Review the chain, then mark it
 
@@ -98,8 +99,8 @@ When a step is approved, record it: `list_file_statuses` for the workspace's sta
 4. Price the job before the first run: tiers two to five share one input shape (two files, the same
    size), so one estimate times four. Over 20 CUs, ask and wait for an explicit yes.
 5. For each tier: tier one as `reference_image`, the previous approved tier as `init_image`, the
-   prompt as a one-axis delta, `output_fit: {canvas: "FIXED", width: 512, height: 512, anchor:
-"CENTER", padding: 24}`, `batch_size: 2`. Poll at `poll_interval_seconds`, pick one, continue.
+   prompt as a one-axis delta, `output_fit: {canvas: "FIXED", width: 512, height: 512, scale:
+"SHRINK_AND_PAD"}`, `batch_size: 2`. Poll at `poll_interval_seconds`, pick one, continue.
 6. `compose_image` the five tiers in a row and review them together. Reroll any tier that broke
    identity, then the tiers after it.
 7. `set_file_status` the five to the workspace's approved status.

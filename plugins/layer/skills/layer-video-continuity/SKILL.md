@@ -63,6 +63,15 @@ character sheet) and reuse their `file_id` values: never regenerate an element m
 Elements hold identity, not position. The prompt still states where the character is, what they do
 and which way they face.
 
+## Draw the joins first when they matter
+
+For a fight or any choreography, draw each cut point as a still before rendering video. Shot N then runs
+from still N-1 as `first_frame` to still N as `last_frame`. The joins can be reviewed while they are
+cheap, drift does not pile up from shot to shot, and the shots can render in parallel. It takes one more
+still than there are shots, on a model that accepts both slots. In each still, say which side of the
+frame every character holds and keep the shot size the same across a join. Look at all the stills
+together: a mirrored one becomes a jump on the cut.
+
 ## Write the sequence as a shot list
 
 From the storyboard, write one line per shot before generating anything:
@@ -75,6 +84,16 @@ From the storyboard, write one line per shot before generating anything:
   scene.
 - **Cut type.** A continuous action chains on the last frame. A cut to a new angle does not chain:
   start it from the approved still or the elements, or the new angle inherits the old composition.
+
+A storyboard can also go in as a `reference_image`, but a finished-looking board gets copied, panel
+numbers and arrows included. Draw it as pale line art, tell the model its borders, numbers and arrows are
+the director's notes and not objects in the scene, and attach a finished key frame for the look.
+
+## Sound across the cut
+
+Every generation writes its own music, so scored shots restart the score at each cut. Ask shots for the
+sounds the scene itself makes, or run them with `generate_audio: false`, then lay one track under the
+whole cut on the timeline. If music leaks into a shot, mute that clip and rebuild its sound.
 
 ## Draft the whole sequence first
 
@@ -122,5 +141,6 @@ her sword."
 - Regenerating the character's element images between shots.
 - Chaining across a cut to a new angle, so the new shot inherits the old composition.
 - Packing several actions into one shot.
+- Letting each shot bring its own music.
 - Paying for full-quality takes before the sequence has been reviewed as drafts.
 - Chaining from a draft when the join must be exact.

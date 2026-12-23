@@ -37,8 +37,9 @@ visibly worse than one pass that does all three things.
 So when an edit is wrong, go back to the original and write a better instruction. Do not correct the
 correction. Output assets carry a `file_id`, so the original is always one argument away.
 
-The exception is genuinely independent regions: masking the left lamp and then masking the right lamp
-touches disjoint pixels and stacks cleanly.
+Two exceptions. Independent regions stack cleanly: masking the left lamp and then the right lamp
+touches disjoint pixels. And when a result is accepted except for one small local defect, mask that
+defect on the result, since going back risks losing what was approved.
 
 ## Masks
 
@@ -73,8 +74,8 @@ reroll.
 "The same character from behind" appended to a text-to-image prompt produces a different character.
 Re-rendering an existing asset from another view needs `multi_angle`, a model whose capabilities
 report `camera_transform`, and the view supplied through the structured `camera` parameter. Attach
-the source with the guidance type that model accepts. `yaw_degrees` orbits (90 right side, 180 back,
-270 left side), `pitch_degrees` looks down from -30 to 90 (90 is top-down), and `distance_delta` or
+the source with the guidance type that model accepts. `yaw_degrees` orbits (90 a side view facing
+frame left, 180 the back, 270 a side view facing frame right), `pitch_degrees` looks down from -30 to 90 (90 is top-down), and `distance_delta` or
 `fov_delta_degrees` zooms. Omit a field to keep the source view: an explicit 0 is an active angle,
 not "unchanged".
 
@@ -85,6 +86,11 @@ generation model: re-rendering at a larger size is a new image that merely resem
 one, and approved art has to survive the step unchanged. Use `filter.use_case: "upscaling"`.
 
 ## Vectors
+
+For a new logo or icon, prefer a model that draws SVG itself over tracing a raster: one reporting
+`vector_output`, or `svg_on_request` with `svg: true` on the run. Once a mark is approved, make its
+one-colour and reversed versions by changing the fills in the SVG file. Regenerating them changes the
+shape.
 
 `vectorization` traces a raster into SVG; trace an approved, flat-coloured, cut-out asset, since
 gradients and noise become thousands of shapes. The `vectorize` options steer the trace:

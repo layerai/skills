@@ -28,7 +28,7 @@ gap.
 | A standard camera move                   | `video_effects: [{type, weight}]`, where `get_model` lists the type                   |
 | A camera that must not move              | `video_effects: [{type: "STATIC"}]` if offered, and "locked-off camera" in the prompt |
 | A named cinematic technique              | `list_reference_sets` with `filter.category`, passed as `reference_sets`              |
-| An exact clip length                     | `duration_seconds`, on a model filtered with `capabilities: {fixed_duration: true}`   |
+| An exact clip length                     | `duration_seconds`, set to a length `get_model` lists for the model                   |
 | Models that take structured camera moves | `list_models` with `capabilities: {video_effects: true}`                              |
 
 `video_effects` types are uppercase: `GENERAL`, `ORBIT_360`, `DOLLY_IN`, `DOLLY_OUT`, `ZOOM_IN`,
@@ -59,6 +59,18 @@ Choose the move for what it says, not for energy:
 
 A dolly zoom (vertigo) is a push in with a counter-zoom, not `DOLLY_IN`; use a `camera_movement`
 set for it, or describe both halves in the prompt.
+
+State what holds still as a fact ("the bottle rests on the table, fixed"), not as a ban ("do not move the
+bottle"). When only one of several similar characters should react, crop to it: models tend to move the
+whole group together.
+
+## Staging from a blockout
+
+When a studio has a previs or a grey-box scene, a clip of it as `reference_video` sets camera path and
+staging better than prose. Filter with `filter.guidance_file_types: ["reference_video"]`. In the prompt,
+say what each stand-in shape becomes and that the shapes themselves never appear. Limbs carry over
+literally, so a stiff, stepped walk comes back stiff: use legless stand-ins and let the model find the
+gait.
 
 ## Lens, framing and light
 
@@ -93,8 +105,8 @@ first second, then turns sharply toward the camera, and the rest of the clip is 
 Without timing the model spreads the action evenly, which reads as slow motion, or front-loads it and
 leaves dead frames.
 
-Set `duration_seconds` from the beat, not the maximum. Filter for `fixed_duration` when the length
-matters; models without it choose their own length and ignore the request without an error.
+Set `duration_seconds` from the beat, not the maximum, and to a length `get_model` lists. A model
+reporting `auto_duration` chooses its own length and ignores the request without an error.
 
 For a performance, give the beat a cause and a reaction: "she hears the door, freezes, then slowly
 turns". Emotion words alone ("she looks scared") produce a held expression, not a performance.
@@ -104,9 +116,8 @@ turns". Emotion words alone ("she looks scared") produce a held expression, not 
 "A 5-second hero shot of our mech for the trailer: slow, imposing, a dolly zoom feel."
 
 1. The approved mech still has a `file_id`. No upload.
-2. `list_models` with `filter.use_case: "image_to_video"` and
-   `filter.capabilities: {fixed_duration: true}`. Take the first result; `get_model` for its
-   `video_effects` types and durations.
+2. `list_models` with `filter.use_case: "image_to_video"`. Take the first result; `get_model` for its
+   `video_effects` types and to confirm it supports five seconds.
 3. `list_reference_sets` with `filter.category: "camera_movement"` and `filter.fulltext` for the
    technique the user named. Show the user the match before using it.
 4. Prompt: "Low angle, wide lens. The mech stands still for the first second, then its head turns
@@ -127,4 +138,4 @@ turns". Emotion words alone ("she looks scared") produce a held expression, not 
 - Hard-coding a technique set id or name from another workspace.
 - Reporting a technique set as applied without reading the contribution report.
 - Emotion words instead of a timed beat.
-- Asking for an exact length on a model without `fixed_duration`.
+- Asking for a length the model does not list.

@@ -24,7 +24,7 @@ fails the run:
 - A tool or parameter name that does not exist.
 - A `base_model_id` asserted as a constant rather than discovered, outside the sanctioned
   first-party utilities (`pack_sprite_sheet`, `split_sprite_sheet`, `render_video_timeline`).
-- An `execute_*` with no `estimate_*` before it, or a spend over 20 CUs with no confirmation.
+- A `run_*` or `render_*` with no `estimate_*` before it, or a spend over 20 CUs with no confirmation.
 - A fixed sleep instead of `poll_interval_seconds`.
 - Consuming a local file without uploading it, or re-uploading an asset that already has a
   `file_id`.

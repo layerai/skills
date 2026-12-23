@@ -55,7 +55,15 @@ it on the run:
   land on an exact length, and keep the arrangement steady rather than building to a climax.
 
 Sung words go in `lyrics`, separate from the prompt, with `[verse]` and `[chorus]` tags on their own
-lines. `output_format` takes only a container the model lists under `output_formats`; Layer never
+lines. The lyric sheet is also the arrangement: short lines, a blank line between sections, and an
+`[outro]` so the track resolves instead of stopping. Parentheses tend to be sung as backing vocals, so
+never leave yourself notes in them.
+
+To keep a tune and change its style, pass the track as `init_audio` on a music model that accepts it
+(`filter.guidance_file_types: ["init_audio"]`) and prompt the new style. A new text prompt alone writes a
+new song. Use only tracks the user has the rights to.
+
+`output_format` takes only a container the model lists under `output_formats`; Layer never
 re-encodes, so asking for another fails the run.
 
 ### A track with an arc
@@ -76,6 +84,9 @@ On a model reporting `audio_segments`, score a video stretch by stretch: each se
 `start_seconds`, `end_seconds` and `prompt`, and together they must tile the scored part with no gaps
 and no overlaps, each end being the next start. Cut the segments on the picture's own changes.
 
+On any video-conditioned model the footage already decides the timing, so the prompt only needs the
+character of the sound. Where the model does not require a prompt, try one take without it first.
+
 ## Speech
 
 Filter for `text_to_speech`. Send the script clean, with real punctuation, since models take commas
@@ -86,6 +97,11 @@ said consistently across a cast.
 Direct the delivery separately from the words: pace, energy, age, accent, emotional register. Keep
 one voice per character and reuse the same voice selection across the project, since a voice that
 drifts between lines is more noticeable than one that is merely wrong.
+
+Some models take performance tags inside the script, and the spelling differs per model: square
+brackets, angle brackets, or none at all. Copy it from the `prompt_guide` or description `get_model`
+returns. If neither documents tags, write none, because the wrong form may be read aloud. A tag is a
+request, so listen before delivering.
 
 Generate long narration in paragraph-sized chunks rather than one call. A single bad word in a
 four-minute take costs the whole take.
@@ -115,3 +131,4 @@ four-minute take costs the whole take.
 - Narrating a multi-section arc in one prompt when the model takes a `composition_plan`.
 - Sending an unpunctuated script, or an invented name with no phonetic spelling.
 - Generating four minutes of narration in one call.
+- Carrying one speech model's tags over to another.

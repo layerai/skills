@@ -14,7 +14,7 @@ exercise every time.
 
 The mechanics (upload, `create_reference_set`, `estimate_training_price`, `start_training`,
 `get_training_run`, `get_trained_model`, and the four categories) are covered by Layer's published
-`layer-train-reference-set` skill, over both REST and MCP. This skill covers the decisions that
+`layer-train-custom-style` skill, over both REST and MCP. This skill covers the decisions that
 determine whether the trained result is any good.
 
 If a sibling skill named here is missing from your available skills, ask the user to install it
@@ -47,6 +47,10 @@ Dataset quality decides the result far more than any parameter. The common failu
 - **Vary what should vary.** For a character, vary pose, angle, and expression while holding design,
   palette, and rendering constant. For a style, vary subject while holding rendering constant. A set
   that is identical throughout teaches the model to reproduce one image.
+- **Beware one image in disguise.** Variants generated from a single source look varied and are not: they
+  share its light, lens and face. Before training on generations, vary distance, lighting, expression and
+  background on purpose and drop near-duplicates. A trained model that keeps returning one wrong face or
+  one composition points at the dataset, not the weight.
 - **Clean inputs.** Exclude watermarks, UI overlays, text, heavy compression, and images where the
   subject is small in frame or occluded.
 - **Match the category to the intent.** On MCP, `create_reference_set` takes `character`,
@@ -65,7 +69,8 @@ Over MCP, training has two inputs no tool supplies. Report them; do not work aro
   `start_training` refuses a dataset with missing captions (`invalid-dataset`). MCP exposes no
   `draft_captions`, and `create_reference_set` takes no caption field, so the agent cannot write them
   either. If training fails on captions, tell the user to caption the set in the Layer app, then
-  retry.
+  retry. Tell them what to write, too: describe what should stay changeable (pose, setting, light), and
+  leave out what the set exists to teach. In a style set, that means never naming the style.
 - **The training model.** MCP's `start_training` requires a `base_model_id` that points at a
   recommendation tool MCP also does not expose. Do not guess one from `list_models`, whose
   ranking is for generation, not training; ask the user which model the set trains on, or have them
@@ -107,8 +112,8 @@ server picks a compatible model, or pick another one. Never describe a degraded 
 2. Upload the twelve, then `create_reference_set` with category `general`, since this is an overall
    aesthetic rather than one subject.
 3. `estimate_training_price`, present it against the balance, and confirm above 20 CUs.
-4. `start_training` with the training model the user named, then `get_training_run` at the
-   returned interval until terminal success. A caption error is the gap above, not a reason to
+4. `start_training` with the training model the user named, then `get_training_run` every 30
+   seconds until terminal success. A caption error is the gap above, not a reason to
    rebuild the set.
 5. `estimate_model_run_price` with `reference_sets: [{set_id, weight: 1.0}]` and **no** `base_model_id`,
    so the server picks a model that can apply the LoRA. The estimate carries the contribution report,

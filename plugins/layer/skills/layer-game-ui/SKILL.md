@@ -29,7 +29,7 @@ gap.
 | Button, panel, frame, tab, tooltip  | `run_model` with `nine_slice: true`                                           |
 | Anything that never resizes         | Omit `nine_slice`                                                             |
 | Element that must match approved UI | Approved files as `reference_image`, model filtered for `image_editing`       |
-| Icons on one canvas size            | `output_fit` with `canvas: "FIXED"`, `width`, `height`, `padding`             |
+| Icons on one canvas size            | `output_fit`: `FIXED` canvas, `trim: true`, `scale: "FIT_AND_PAD"`, `padding` |
 | Remove transparent margin           | `output_fit.trim: true`                                                       |
 | Rounded card or badge plate         | Generate full bleed and opaque, then `output_fit.corner_radius`               |
 | Transparent icon                    | `remove_background: true` (billed as its own run, so pass it to the estimate) |
@@ -45,7 +45,9 @@ axis, and a centre that repeats along both. The prompt has to produce an image t
   emblem, crest or label does not. An image with a centred emblem comes back without insets, and an
   element without insets cannot go into a UI kit.
 - **A solid background colour.** Asked for a transparent background, models paint a checkerboard
-  into the pixels. Name a flat colour that contrasts with the element instead.
+  into the pixels. Name a flat colour that contrasts with the element instead, then have the same run
+  cut it out: `remove_background: true` with `output_fit: {trim: true}`. Layer removes the background and
+  trims before it measures the insets. Skip this and the colour ships around the panel.
 - **No text.** A label belongs to the engine, which sets it over the element at any width.
 
 Write it into the prompt in those words: "Ornate fantasy button frame, gold filigree in the four
@@ -65,11 +67,20 @@ perspective (flat, isometric, or slight three-quarter), palette, lighting direct
 icons sit on a plate or float free. Extending a set is an editing job, not a generation job: attach
 two or three approved icons as `reference_image` on a model filtered with
 `capabilities: {image_editing: true}`, which reproduces what it is shown. `style_reference` carries
-a look only and lets the grammar drift.
+a look only and lets the grammar drift. With no approved icon yet, make one first: attach the approved
+panel as `style_reference` where the model takes it, get that icon approved, then use it as the
+`reference_image` for the rest.
 
-For delivery at one size, `output_fit` with `canvas: "FIXED"`, the target `width` and `height`, and
-a fixed `padding` gives every icon the same box and margin; `trim: true` removes the transparent
-margin first. A card or symbol plate gets its rounded shape from `corner_radius` on a full-bleed,
+Prompt each icon on a flat colour the set does not use, one run per icon.
+
+Pick a clean reference: one element on a plain field, no wide empty margin, no drop shadow or outer glow.
+If the approved file has them, ask for a flat version or make one with an `image_editing` run: the model reads those as part of the shape and thickens
+them. Add the effects back in the engine, and compare each output's proportions with the source.
+
+For delivery at one size, set `remove_background: true` and `output_fit` with `canvas: "FIXED"`, the
+target `width` and `height`, `trim: true`, `scale: "FIT_AND_PAD"` and a fixed `padding`. Each icon loses its
+own margin, then fills the same box. Without `scale`, a large generation is cropped to the canvas instead
+of shrunk onto it. A card or symbol plate gets its rounded shape from `corner_radius` on a full-bleed,
 opaque, square-cornered generation, not from asking for a transparent background around a rounded
 card.
 
@@ -98,7 +109,8 @@ tooltip frame, matching the inventory panel we already approved."
 1. The approved panel already has a `file_id`; no upload.
 2. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {image_editing: true}`; take the first result, then `get_model`.
-3. Four runs, each with `nine_slice: true`, the approved panel as `reference_image`, and a prompt
+3. Four runs, each with `nine_slice: true`, `remove_background: true`, `output_fit: {trim: true}`, the
+   approved panel as `reference_image`, and a prompt
    naming the shared grammar plus the element: "Primary button, wide, dark iron frame, silver
    filigree in the four corners only, plain dark leather centre, even straight edges, on a solid
    magenta background, no text".

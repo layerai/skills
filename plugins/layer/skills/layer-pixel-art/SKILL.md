@@ -104,13 +104,15 @@ grid, palette, and hard edges still applies.
 "A 32x32 walk cycle for our knight sprite."
 
 1. `list_models` with `filter.use_case: "text_to_image"` and `filter.capabilities: {image_editing: true}`,
-   so the model also takes a reference. Take the first result, then generate the standing sprite: "32x32
+   so the model also takes a reference. Take the first result. The standing sprite's prompt is: "32x32
    pixel art sprite of an armoured knight, side view facing right, standing, limited 16-colour palette,
    16-bit era shading, hard-edged pixels, no anti-aliasing, no blur, no gradients, on a flat magenta
-   background". Set `remove_background: true`, 1024 x 1024. Approve one.
-2. Price the sheet with `estimate_model_run_price`, the approved sprite included as `reference_image`,
-   and add the sprite's own price for the total.
-3. Generate it at 1024 x 1024 with the same look wording, plus: "Walk cycle, exactly 4 equal cells, 2
+   background". Set `remove_background: true`, 1024 x 1024.
+2. Before running anything, `estimate_model_run_price` for the sprite and for the sheet in step 3, both with
+   `remove_background: true`. The sheet's price is provisional until the sprite exists. Present the total,
+   and above 20 CUs wait for an explicit yes. Then run the sprite and approve one.
+3. Estimate the sheet again with the approved sprite as `reference_image`, then run it at 1024 x 1024 with
+   `remove_background: true` and the same look wording, plus: "Walk cycle, exactly 4 equal cells, 2
    columns by 2 rows, no divider lines. Cell 1: near leg forward on its heel, far leg back. Cell 2:
    weight on the straight near leg, far leg bent and swinging past it. Cell 3: far leg forward on its heel,
    near leg back. Cell 4: weight on the straight far leg, near leg bent and swinging past it. Standing

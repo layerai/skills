@@ -69,8 +69,8 @@ number means something else on another model. Do not add enhancement steps the s
    node, input and output. Fix and repeat until `is_valid` is true.
 5. `import_workflow` for real, with a clear `name` and a `description` that says where it came from.
    Pass `project_id` when the user wants it filed in a project.
-6. Prove it: upload a sample for each file input, `estimate_workflow_price`, confirm above 20 CUs, then
-   `run_workflow` with the inputs as a JSON string and a `session_name`, and poll. A graph that validates can still produce the
+6. Prove it: upload a sample for each file input, `estimate_workflow_price` with the inputs as a JSON string,
+   confirm above 20 CUs, then `run_workflow` with the same string and a `session_name`, and poll. A graph that validates can still produce the
    wrong thing; look at the output.
 7. Report: the workflow id, what was mapped to what, and every setting or step dropped or approximated.
 

@@ -49,12 +49,11 @@ that completes with a wrong input still costs full price.
 
 ## Estimate, execute, poll
 
-`estimate_workflow_price` with the workflow id and the intended inputs returns the price without
-executing. Present it as a table: what the workflow produces, which workspace pays, price against
+`estimate_workflow_price` with the workflow id and the intended `inputs` returns the price without
+executing. Here and in `run_workflow`, `inputs` is a JSON **string**, not an object: serialise it yourself. Present it as a table: what the workflow produces, which workspace pays, price against
 balance. Above 20 CUs, ask and wait for an explicit yes.
 
-`run_workflow` takes `inputs` as a JSON **string**, not an object: serialise it yourself. It returns a
-`run_id`. Call `get_workflow_run` with `wait_seconds: 25`, which holds until the run or a step changes,
+`run_workflow` takes the same `inputs` string and returns a `run_id`. Call `get_workflow_run` with `wait_seconds: 25`, which holds until the run or a step changes,
 and call again while it is in progress. It reports status
 through `PENDING`, `RUNNING`, then `SUCCESS`, `FAILURE`, or `CANCELLED`, and reports step information
 while running.
@@ -71,9 +70,9 @@ releases reserved Creative Units; units already consumed are not refunded.
 2. Read the schema. It wants a `character_image` file id, a `view_count` integer, and an optional
    style.
 3. The concept came from an earlier run, so it already has a `file_id`. No upload needed.
-4. `estimate_workflow_price` with those inputs. It returns 34 CUs against a balance of 900, which is
+4. `estimate_workflow_price` with those inputs as a JSON string. It returns 34 CUs against a balance of 900, which is
    over the gate, so present the table and wait for an explicit yes.
-5. `run_workflow`, with those inputs as a JSON string and a `session_name` so the outputs group in the Layer app.
+5. `run_workflow`, with the same string and a `session_name` so the outputs group in the Layer app.
 6. `get_workflow_run` with `wait_seconds: 25`, reporting "3 / 7 steps" as it goes.
 7. On `SUCCESS`, present the outputs as a table with links. Each output carries a `file_id` that can
    feed the next run directly.
@@ -83,7 +82,7 @@ releases reserved Creative Units; units already consumed are not refunded.
 - Improvising a multi-step sequence from model runs without checking `list_workflows` first.
 - Guessing inputs from the workflow's name instead of reading its schema.
 - Passing a `base_model_id` to a style input that wants a reference set `set_id`.
-- Passing `inputs` as an object instead of a JSON string.
+- Passing `inputs` as an object instead of a JSON string, to the estimate or the run.
 - Passing a URL where the schema declares a file id.
 - Executing without an estimate, or clearing 20 CUs without an explicit yes.
 - Polling a long run silently, with no step progress reported.

@@ -127,7 +127,7 @@ width: 1536, height: 1536, padding: 256, trim: true, anchor: "BOTTOM_CENTER"}` o
    lengths. Four clips, each direction as `first_frame`, prompted to walk in place.
 4. Find one stride in each clip, then thirty-two frame runs (eight per stride) on a
    `background_removal` model.
-5. Price all of it before the first run: four direction runs, four clips, thirty-two frame runs,
+5. Before the first run in step 2, price all of it: four direction runs, four clips, thirty-two frame runs,
    each kind estimated as the run it will be. This will clear 20 CUs; ask and wait for an explicit
    yes.
 6. Execute in that order, polling at `poll_interval_seconds`. Review each direction's frames

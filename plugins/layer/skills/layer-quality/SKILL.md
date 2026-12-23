@@ -131,6 +131,7 @@ recorded or the workflow clearly expects it, since it is visible to the whole te
 5. View the remaining six together at their target size, not at full resolution, and check stroke
    weight and palette against the two icons approved earlier.
 6. One has drifted heavier than the set. Reroll that one against the approved icons as references.
+   Estimate this run and the two removals in step 4 together before starting any of them.
 7. With the user's go-ahead, `list_file_statuses`, then `set_file_status` with
    the passing `file_id` values and the approved status's id.
 8. Deliver with the state named: six passing, one rerolled, two fixed for transparency.

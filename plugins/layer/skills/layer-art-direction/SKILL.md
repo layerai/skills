@@ -92,11 +92,12 @@ its clip. Plan for the second when the board is heading for `layer-video`.
 1. Translate the brief. Ask what the game's tone is and turn their answer into production terms,
    reading the translation back for correction.
 2. One moodboard run: one prompt, four directions along a single axis (rendering style), same
-   subject, same palette. Cheap, under the gate.
+   subject, same palette. `estimate_model_run_price` first, even when it will be cheap.
 3. They pick one. That image is now the anchor.
 4. Write the beats as a list, confirm each advances the story, then storyboard as separate images,
-   each attaching the anchor as `reference_image`.
-5. Approve the panels, then animate each as `image_to_video` (`layer-video`) and assemble with
+   each attaching the anchor as `reference_image`. Estimate one panel, multiply by the count, and above
+   20 CUs wait for an explicit yes.
+5. Approve the panels, estimate the clips the same way, then animate each as `image_to_video` (`layer-video`) and assemble with
    `layer-video-timeline`.
 
 ## Common mistakes

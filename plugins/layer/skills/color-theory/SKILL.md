@@ -1,6 +1,6 @@
 ---
 name: color-theory
-description: "Use when a color decision has to be made or diagnosed, not just applied: picking a palette for a game, character, ad or brand, rarity ladders and faction colors, separating a hero from the background, colorblind safety, or colors that feel muddy, flat, clashing or too busy, or need to pop. Skip when a locked palette is supplied to apply verbatim, or the ask is only how to word color in a prompt. Keywords: palette, color scheme, harmony, contrast, saturation, accent, brand color."
+description: "Use when colors have to be chosen or diagnosed for game art, branding or ad creative, even a single color or a quick pick: palettes, a button or accent that must stand out, rarity and faction colors, separating a subject from its background, colorblind safety, or colors that feel muddy, flat or clashing. Skip when a locked palette is supplied to apply verbatim, or the ask is only how to word color in a prompt. Keywords: palette, color scheme, harmony, contrast, brand color."
 license: MIT
 ---
 

@@ -52,23 +52,25 @@ its own clause rather than piling up adjectives:
 The model reads this as a description of one composite event, which is what you want. Keep the
 layers to three or four; past that they blur back into an average.
 
-### Separate clips, combined in a graph
+### Separate clips, combined afterwards
 
-When authoring a Layer workflow, generate the layers as **separate clips** and combine them. This is how the
-craft actually works, and it is the only path with real control over the body-to-detail ratio:
+When the available tools can edit audio, generate the layers as **separate clips** and combine them.
+This is how the craft actually works, and it is the only path with real control over the
+body-to-detail ratio:
 
-- `audio.mix.v1`: combine the layers into one clip
-- `audio.adjust_volume.v1`: set each layer's level before the mix, which is where the "flavors
-  rather than dominates" rule gets enforced rather than hoped for
-- `audio.adjust_speed.v1`: slowing a layer down adds size and reveals detail in fast material;
-  speeding it up shrinks it. The classic way to make something feel enormous is a real sound played
-  slower, not a bigger sound
-- `audio.trim.v1`: cut the leading silence so the composite starts on its transient
+- **Trim** the leading silence off each layer so the composite starts on its transient
+- **Size** a layer by slowing it and lowering its pitch, which adds weight and reveals detail in fast
+  material; the reverse shrinks it. The classic way to make something feel enormous is a real sound
+  played slower, not a bigger sound. Many speed controls keep the pitch where it was, which stretches
+  the sound without making it bigger, so check which kind you have
+- **Balance** each layer's level before the mix, which is where the "flavors rather than dominates"
+  rule gets enforced rather than hoped for
+- **Mix** the layers into one clip
 
 Reach for this when the user has already rejected a single-prompt take on weight or balance, when
 the sound is a composite of genuinely different materials, or when the same body needs several
-different sweeteners across a pack. For one short one-shot, one prompt is better: a graph for a
-UI click is cost with no return.
+different sweeteners across a pack. For one short one-shot, one prompt is better: assembling a UI
+click from parts is cost with no return.
 
 The same applies to a **sequence** rather than a stack: a run of distinct events ("footsteps down a
 hallway, then a door opens") comes out mixed into mush from one prompt. Generate the events
@@ -83,7 +85,7 @@ by 300 ms"). Ambience inverts this: long enough that the repeat is not the first
 notices, and looped rather than trimmed.
 
 Generated clips routinely arrive with a few milliseconds of leading silence or a soft ramp before
-the onset. On a hit, a jump, or a tap that delay is audible as lag. `audio.trim.v1` removes it in a
-graph; generating directly, ask for the onset at the first sample in the prompt and say plainly when
+the onset. On a hit, a jump, or a tap that delay is audible as lag. Trimming removes it;
+where the clip cannot be edited, ask for the onset at the first sample in the prompt and say plainly when
 the delivered clip still has a ramp in front of it rather than implying a tightness that is not
 there.

@@ -39,7 +39,7 @@ this skill alongside it when the design itself is the hard part.
 Load the reference that matches the decision, alongside these principles:
 
 - **Building one sound**: the four layers, working order, how to get them in a single prompt versus
-  as separate clips combined in a graph, transient language → [layer-anatomy.md](references/layer-anatomy.md)
+  as separate clips combined afterwards, transient language → [layer-anatomy.md](references/layer-anatomy.md)
 - **A sound nobody can record**, or a brief asking for something novel, strange, or evocative:
   material substitution, the recipe method, the one-violated-property rule, and which studio
   transformations survive a text prompt → [foley-and-invention.md](references/foley-and-invention.md)
@@ -65,12 +65,11 @@ Layered asks load more than one: a creature vocalization for a pack of enemies w
 
 ## Boundaries
 
-- **Model choice, parameters, and prompt wording** (which model, `duration_seconds`, the `loop`
-  parameter, containers, batch sizing, and the sentence that goes in the prompt field) belong to
+- **Model choice, parameters, and prompt wording** (which model, clip length, looping, containers, batch sizing, and the sentence that goes in the prompt field) belong to
   audio prompting guidance. State the design decision here and let that guidance express it.
 - **Music, including stings and UI motifs with pitch content beyond a single figure**, is
   music direction, not sound design.
-- **Delivery finishing is a workflow graph, not a generation parameter.** Trimming to the onset,
-  fades, level and loudness normalization are real nodes and are covered in
-  [pack-design.md](references/pack-design.md); generating directly, none of them are available and the clip
-  arrives as the model made it. Sample rate and channel count are neither: no surface sets them.
+- **Delivery finishing is editing, not generation.** Trimming to the onset, fades, level and loudness
+  normalization happen after the clip exists, in whatever audio editing the available tools offer.
+  What to do and why is in [pack-design.md](references/pack-design.md). With no way to edit audio, the
+  clip arrives as the model made it: say so.

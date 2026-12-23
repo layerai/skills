@@ -56,11 +56,11 @@ This is the answer whenever a brief asks for something unusual, otherworldly, si
 ## Which studio transformations survive a text prompt
 
 The discipline's transformation toolkit, triaged honestly by what is actually reachable. Describable
-means the words move the result; executable means there is a node for it.
+means the words move the result; executable means an audio editor can do it to the finished clip.
 
 | Technique                        | What it buys                                                            | Reachable how                                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Pitch down / slow**            | size, weight, menace; reveals detail inside fast material               | describable ("pitched down an octave, slowed, heavy"), and executable with `audio.adjust_speed.v1`                                                           |
+| **Pitch down / slow**            | size, weight, menace; reveals detail inside fast material               | describable ("pitched down an octave, slowed, heavy"), and executable where the editor shifts pitch, not only speed                                          |
 | **Pitch up / speed**             | shrinks, energizes, turns things comic or insectile                     | describable, and executable the same way                                                                                                                     |
 | **Reverse**                      | turns a decay into a swell: every riser and every suction effect        | describable ("reversed cymbal swell", "a sucking inhale")                                                                                                    |
 | **Reverse reverb**               | an ethereal pre-echo arriving _before_ the event; dread and premonition | describable by name                                                                                                                                          |

@@ -84,17 +84,14 @@ A pack should sound like it came from one world:
 
 A generated clip is a candidate, not a deliverable: loudness varies wildly from one generation to
 the next, and a clip that starts with a few milliseconds of silence reads as input lag on a hit.
-Generating directly there is nothing to be done about either: the clip arrives as the model made
-it, and saying so is better than implying a tightness that is not there. **In a workflow, two nodes
-finish the job** (a trim, and a volume pass carrying three separate controls), and a
-pack bound for a game is worth authoring as a graph for exactly this reason:
+When the available tools can edit audio, four passes finish the job:
 
-| Node                     | Ports that matter                     | What it fixes                                                                       |
-| ------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `audio.trim.v1`          | the cut bounds                        | leading silence before the transient, and a tail past the last bar                  |
-| `audio.adjust_volume.v1` | `normalize`                           | EBU R128 loudness normalization, which is what makes a pack consistent clip to clip |
-| `audio.adjust_volume.v1` | `fade_in_seconds`, `fade_out_seconds` | the click at a hard cut on a non-zero sample                                        |
-| `audio.adjust_volume.v1` | `volume_db` (−60 to +40)              | the balance between layers, and a bed sitting under its effects                     |
+| Pass                   | What it fixes                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| Trim                   | leading silence before the transient, and a tail that runs past the decay      |
+| Loudness normalization | clips that differ in level, which is what makes a pack consistent clip to clip |
+| Short fades            | the click at a hard cut on a non-zero sample                                   |
+| Level                  | the balance between layers, and a bed sitting under its effects                |
 
 Three things to get right:
 
@@ -102,10 +99,12 @@ Three things to get right:
   nine raw ones is worse than none, because it becomes the odd one out.
 - **Fades are short.** A handful of milliseconds in and a little more out is enough to kill a click
   without softening the transient; a long fade-in destroys the attack, which is the event.
-- **`fade_out_seconds` needs the clip's duration metadata and is skipped silently without it.**
-  Check the result rather than assuming the fade applied.
+- **Check the result rather than assuming the pass applied.** Listen to the start and the end of every
+  clip, since a pass that was skipped sounds exactly like the raw one.
 
-The node's normalization targets the R128 figure, which is the console and broadcast convention;
-mobile mixes sit hotter and the target is not adjustable here. Say what the graph did rather than
-promising a platform's number, and leave the final say to whoever mixes the game: the relative
-consistency is the part that is actually worth having.
+Loudness targets differ by platform, and mobile mixes sit hotter than console and broadcast ones. Say
+what was done rather than promising a platform's number, and leave the final say to whoever mixes the
+game: the relative consistency is the part that is actually worth having.
+
+With no way to edit audio, nothing fixes either problem after the fact. Ask for the onset at the first
+sample in the prompt, and say so when a delivered clip still starts late or sits at a different level.

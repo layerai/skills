@@ -34,8 +34,11 @@ Each of these is a gap worth closing, in roughly this order of impact:
 4. **Lighting**: key direction, hardness, time of day, practical sources. "Rim-lit from behind,
    warm forge glow below" is a decision; "good lighting" is not.
 5. **Palette**, named or constrained: "muted teal and rust, two accent hues only".
-6. **Background treatment**: flat colour, isolated on transparent, environment implied, full scene.
-   Assets that will be composited need this stated, not assumed.
+6. **Background treatment**: flat colour, isolated with nothing behind it, environment implied, full
+   scene. Assets that will be composited need this stated, not assumed. For a cutout set
+   `remove_background: true` and check `native_transparency` in the model's `get_model` capabilities. When
+   true, name no background colour: the removal is skipped, so the colour can stay. Otherwise ask for a
+   flat colour the subject does not use, with no shadow.
 
 Leave out what does not matter. A prompt that specifies everything specifies nothing, because the
 model weights the whole string and dilutes the parts you cared about.

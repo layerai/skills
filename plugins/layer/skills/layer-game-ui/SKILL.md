@@ -32,7 +32,7 @@ gap.
 | Icons on one canvas size            | `output_fit`: `FIXED` canvas, `trim: true`, `scale: "FIT_AND_PAD"`, `padding` |
 | Remove transparent margin           | `output_fit.trim: true`                                                       |
 | Rounded card or badge plate         | Generate full bleed and opaque, then `output_fit.corner_radius`               |
-| Transparent icon                    | `remove_background: true` (billed as its own run, so pass it to the estimate) |
+| Transparent icon                    | `remove_background: true`, passed to the estimate too, as it can add a run    |
 | Engine import of resizable elements | `export_ui_kit` with `engine` `UNITY`, `GODOT`, `CSS` or `JSON`               |
 
 ## Resizable elements
@@ -44,15 +44,19 @@ axis, and a centre that repeats along both. The prompt has to produce an image t
 - **A plain or evenly textured middle.** Wood grain, parchment, or brushed metal tile well; a centred
   emblem, crest or label does not. An image with a centred emblem comes back without insets, and an
   element without insets cannot go into a UI kit.
-- **A solid background colour.** Asked for a transparent background, models paint a checkerboard
-  into the pixels. Name a flat colour that contrasts with the element instead, then have the same run
-  cut it out: `remove_background: true` with `output_fit: {trim: true}`. Layer removes the background and
-  trims before it measures the insets. Skip this and the colour ships around the panel.
+- **A clean cutout, in the same run.** Set `remove_background: true` with `output_fit: {trim: true}`: the
+  background goes and the margin is trimmed before Layer measures the insets. Never prompt for a
+  transparent background, which models can paint as a checkerboard. Read `native_transparency` in the
+  model's `get_model` capabilities. When true, the setting asks the model for its own alpha and nothing is
+  removed afterwards, so write "isolated, nothing behind it" and name no colour, or the colour can ship
+  around the panel. Otherwise write "isolated on a solid magenta background", or another flat colour the
+  element does not use.
 - **No text.** A label belongs to the engine, which sets it over the element at any width.
 
 Write it into the prompt in those words: "Ornate fantasy button frame, gold filigree in the four
-corners only, plain dark leather centre, even straight edges, on a solid magenta background, no
-text".
+corners only, plain dark leather centre, even straight edges, isolated, nothing behind it, no shadow,
+no text". Unless `native_transparency` is true, "on a solid magenta background" replaces "nothing behind
+it".
 
 Keep `nine_slice` off for anything that does not resize: icons, portraits, a logo, a fixed-size
 badge.
@@ -71,7 +75,8 @@ a look only and lets the grammar drift. With no approved icon yet, make one firs
 panel as `style_reference` where the model takes it, get that icon approved, then use it as the
 `reference_image` for the rest.
 
-Prompt each icon on a flat colour the set does not use, one run per icon.
+One run per icon. Word the background as for resizable elements above: isolated with no colour named when
+the model has `native_transparency`, otherwise on a flat colour the set does not use.
 
 Pick a clean reference: one element on a plain field, no wide empty margin, no drop shadow or outer glow.
 If the approved file has them, ask for a flat version or make one with an `image_editing` run: the model reads those as part of the shape and thickens
@@ -108,12 +113,13 @@ tooltip frame, matching the inventory panel we already approved."
 
 1. The approved panel already has a `file_id`; no upload.
 2. `list_models` with `filter.use_case: "text_to_image"` and
-   `filter.capabilities: {image_editing: true}`; take the first result, then `get_model`.
+   `filter.capabilities: {image_editing: true}`; take the first result, then `get_model` for `native_transparency`.
 3. Four runs, each with `nine_slice: true`, `remove_background: true`, `output_fit: {trim: true}`, the
    approved panel as `reference_image`, and a prompt
    naming the shared grammar plus the element: "Primary button, wide, dark iron frame, silver
-   filigree in the four corners only, plain dark leather centre, even straight edges, on a solid
-   magenta background, no text".
+   filigree in the four corners only, plain dark leather centre, even straight edges, isolated, nothing
+   behind it, no shadow, no text". Unless `native_transparency` is true, "on a solid magenta
+   background" replaces "nothing behind it".
 4. `estimate_model_run_price` once with those inputs, multiply by four, and ask above 20 CUs. Execute
    and poll `get_model_run` at `poll_interval_seconds`.
 5. Pick one output per element. Any that came back with an emblem or a busy centre will not carry
@@ -124,6 +130,7 @@ tooltip frame, matching the inventory panel we already approved."
 ## Common mistakes
 
 - Asking a 9-slice element for a transparent background, then shipping the checkerboard.
+- Naming a background colour on a model with `native_transparency`, then shipping the colour.
 - A centred crest or label on a button, which leaves it without insets.
 - Setting `nine_slice` on icons, portraits and other fixed-size art.
 - Judging an icon at full resolution instead of at its target size.

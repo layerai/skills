@@ -27,7 +27,7 @@ gap.
 | --------------------------------- | ----------------------------------------------------------------------------------- |
 | A cast that holds its design      | Approved anchor attached as `reference_image`, model filtered for `image_editing`   |
 | A cast that grows for months      | Train a reference set (`layer-reference-sets`)                                      |
-| Isolated sprite or prop           | Prompt a flat solid background and set `remove_background: true`                    |
+| Isolated sprite or prop           | `remove_background: true`, with the prompt worded for the model (see Props)         |
 | A set sharing one size and ground | `output_fit: {canvas: "FIXED", trim: true, width, height, anchor: "BOTTOM_CENTER"}` |
 | Another angle of an approved one  | `camera` on a `multi_angle` model (`layer-image-editing`)                           |
 | Parts for Spine                   | Neutral, limbs-apart pose, then `split_into_layers` (`layer-image-editing`)         |
@@ -74,11 +74,20 @@ it, since every run that references it inherits the mistake.
 
 ## Props and sprite sets
 
-Anything the engine composites needs a clean edge. A prompt asking for a transparent background is
-not a transparency setting, and can come back as a painted checkerboard. Ask for a flat solid colour and set
-`remove_background: true`, which chains Layer's background removal onto every output as its own
-billed run (a model with native transparency returns its own alpha instead). Pass it to the estimate
-too.
+Anything the engine composites needs a clean edge. Set `remove_background: true` on the run and pass it
+to the estimate too. Never write "transparent background" in the prompt: it is not a setting, and can
+come back as a painted checkerboard. The setting stays on for every model; what to write in the prompt
+depends on `native_transparency` in the model's `get_model` capabilities:
+
+- **True:** the setting asks the model for its own alpha and no removal run follows, so a background
+  colour you name can stay in the image. Write "isolated, nothing behind it, no scenery, no shadow" and
+  name no colour.
+- **Otherwise:** Layer chains background removal onto every output as its own billed run. Write "isolated
+  on a flat solid magenta background, no scenery, no shadow, no gradient", or another colour the asset
+  does not use, so the cut is clean.
+
+If a colour did come back behind the asset, run a `background_removal` model on that file rather than
+rerolling it.
 
 Check the cutout over a strong colour and over dark, not on the thumbnail: stack it on a plain fill with
 `compose_image`, which spends no Creative Units. Look for pale fringes, and for glass, smoke or soft
@@ -113,12 +122,14 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
 1. The approved hero already has a `file_id` from its original run.
 2. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {image_editing: true}` (an object of booleans, not a list of names). Take
-   the first result.
+   the first result, and read `native_transparency` from `get_model`.
 3. One run per NPC. Each attaches the hero as `reference_image`, sets `remove_background: true` and
    `output_fit: {canvas: "FIXED", trim: true, width: 1024, height: 1024, anchor: "BOTTOM_CENTER"}`, and puts role
    and silhouette first: "Village blacksmith shopkeeper NPC, broad and short, heavy leather apron,
    arms folded. Full body, three-quarter front view, neutral standing pose, same rendering, line
-   weight and palette as the reference. Flat solid grey background."
+   weight and palette as the reference. Isolated, nothing behind the figure, no scenery, no
+   shadow." Unless `native_transparency` is true, replace "nothing behind the figure" with "on a flat solid
+   magenta background", or another colour no NPC wears.
 4. The three runs differ only in prompt, so one `estimate_model_run_price` times three prices the job.
    Above 20 CUs, show the total and wait for an explicit yes.
 5. Execute, poll at `poll_interval_seconds`, and review the three side by side at in-game scale
@@ -128,7 +139,8 @@ hidden geometry does not exist in any layer, and no amount of splitting recovers
 
 - Rewriting the same description and expecting the same character.
 - Using `style_reference` to hold a character; it carries the look, not the design.
-- Prompting for a transparent background instead of a flat colour plus `remove_background`.
+- Prompting for a transparent background instead of setting `remove_background`.
+- Naming a background colour on a model with `native_transparency`, which can leave it in the image.
 - Delivering a sprite set at mixed canvas sizes and ground lines.
 - Generating a rig-ready character in a pose where limbs occlude the torso.
 - Leaving background treatment unstated on an asset that will be composited.

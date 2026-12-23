@@ -64,8 +64,28 @@ directory: a published skill carries only what a runtime agent needs.
 
 This repository is public. Everything in it, commit messages and PR text included, must be publicly
 shareable: no internal hostnames, no workspace or project ids, no signed asset URLs, no credentials,
-and no claim that cannot be verified from a public surface. Nothing from Layer's own product
-repositories is copied here verbatim; knowledge is re-expressed against the public tool surface.
+and no claim that cannot be verified from a public surface.
+
+A skill that starts in one of Layer's own product repositories is rewritten to stand alone before it
+lands here: no internal tool, agent or skill names, no customer or unreleased work, and no pointer to
+a document a reader cannot open. Its commit history stays behind.
+
+## Skills Layer's product also runs
+
+This repository is the source for the skills it shares with Layer's own agents. The product pins a
+commit of it and copies in the skills it uses, unchanged, so an edit here reaches production when that
+pin moves. The product keeps its own wiring (which agent loads which skill) on its side.
+
+A shared skill therefore has to work in both places:
+
+- It teaches craft, and does not assume which tools the agent has. The generation loop and the spend
+  gate stay in the `layer-*` skills.
+- It never branches on where it runs ("if hosted, do this").
+- Its directory name is what Layer's agents load it by, so renaming one is a breaking change.
+- It is in American English, which the product's prompts are written in.
+
+Shared today: `color-theory`, `sound-design`. A shared craft skill is named for its subject; the
+`layer-` prefix marks a skill that drives Layer's tools.
 
 ## Authoring rules
 

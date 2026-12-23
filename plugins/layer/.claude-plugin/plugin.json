@@ -10,6 +10,7 @@
   "skills": [
     "./skills/layer",
     "./skills/layer-art-direction",
+    "./skills/color-theory",
     "./skills/layer-image",
     "./skills/layer-image-editing",
     "./skills/layer-typography",
@@ -27,6 +28,7 @@
     "./skills/layer-video-fixes",
     "./skills/layer-talking-characters",
     "./skills/layer-audio",
+    "./skills/sound-design",
     "./skills/layer-video-timeline",
     "./skills/layer-video-looks",
     "./skills/layer-motion-graphics",

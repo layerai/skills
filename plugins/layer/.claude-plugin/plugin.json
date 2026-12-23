@@ -35,6 +35,7 @@
     "./skills/layer-motion-templates",
     "./skills/layer-3d",
     "./skills/layer-ua-creatives",
+    "./skills/layer-ua-video",
     "./skills/layer-store-assets",
     "./skills/layer-localization",
     "./skills/layer-live-ops",

@@ -57,8 +57,15 @@ The grid handles projection and placement, so the prompt spends its words on the
 set's grammar: material, palette, era, level of detail, and outline treatment. Describe only what
 stands on the tile. Scenery beyond the cell, a horizon, or neighbouring buildings fight the cut-out.
 
+For flat ground, ask for even, level lighting with no gradient, vignette, border or cast shadow, and keep
+directional shading for things that stand up. A slight gradient on each tile draws the grid across the
+whole map.
+
 Approve one tile, then attach it as `reference_image` on every sibling so they inherit its palette
 and rendering. For a set that will grow for months, train a reference set (`layer-reference-sets`).
+
+Before paying for the full set, lay a few neighbours side by side with `compose_image` and look for a
+visible lattice, broken paths and clipped treetops.
 
 ## Facings
 
@@ -90,7 +97,8 @@ When the user wants a single sheet image rather than an engine import, use `pack
 every frame a `tile_grid` tile, it aligns frames on their anchor (the bottom centre of the cell the
 tile stands on), ignores `cell_width` and `cell_height`, and returns each frame's rect and Unity
 pivot. For tiles delivered as standalone sprites of one size, `output_fit` with a `FIXED` canvas and
-`anchor: "BASE"` stands every tile's base on the same point. `BASE` without `tile_grid` is refused.
+`anchor: "BASE"` stands every tile's base on the same point. Make the canvas as big as the tallest tile:
+anything past it is cut off. `BASE` without `tile_grid` is refused.
 
 ## Worked example
 

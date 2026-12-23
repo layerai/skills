@@ -1,6 +1,6 @@
 ---
 name: layer-textures
-description: "Use when generating a texture with Layer that must repeat without a visible seam: ground, terrain, walls, fabric, foliage, stone, wood, pattern fills, or a tiling material for a game engine. Also when a generated texture shows seams at its edges, an obvious repeating motif across a surface, or baked-in lighting that fights the engine. Keywords: tileable, seamless, tiling, texture, material, pattern, trim sheet, terrain, repeat."
+description: "Use when generating a texture with Layer that must repeat without a visible seam: ground, terrain, walls, fabric, foliage, stone, wood, pattern fills, or a tiling PBR material with normal and roughness maps for a game engine. Also when a generated texture shows seams at its edges, an obvious repeating motif across a surface, or baked-in lighting that fights the engine. Keywords: tileable, seamless, tiling, texture, material, pattern, trim sheet, terrain, repeat."
 license: MIT
 ---
 
@@ -64,15 +64,26 @@ Do not judge a texture by looking at the tile. Judge it tiled. Check the four ed
 each other, then check a 3x3 repeat for a motif that has become a pattern. A tile that looks
 excellent alone and shows an obvious rhythm at 3x3 is a failed tile.
 
+Build that repeat with `compose_image`, which spends no Creative Units: nine layers of the same
+`file_id`, each in its own box on a canvas three tiles wide and three high. The canvas stops at 4096 px,
+so give a tile over 1365 px a smaller box with `resize_strategy: "stretch"`. Rebuild it after any upscale,
+which can reopen a seam.
+
 If the seam is right but a feature repeats too visibly, the fix is usually a rerun with stronger
 uniformity language rather than an edit, since removing the feature locally reintroduces a seam.
 
 ## Material maps
 
-A texture for a lit engine scene usually needs more than colour. Where a model declares PBR or
-material outputs, take them in the same run rather than deriving normals from the colour map
-afterwards, which produces flat-looking surfaces. `get_model` is the authority on what a given
-model returns.
+A texture for a lit engine scene needs more than colour. Use `filter.use_case:
+"generate_pbr_materials"`, which returns base colour, normal, roughness, metalness and height. Its models
+do one of two jobs, and their descriptions say which:
+
+- **Make** a new tiling material from a short material phrase or a photo.
+- **Read** the maps from a texture you already approved, passed as `init_image`.
+
+Before wiring the maps up, look at the roughness map on a surface whose finish you know, to catch one
+that is inverted. On a mesh that already models its bricks or planks, prompt the material of one brick,
+not the pattern.
 
 Pixel-art tiles carry these rules plus their own: see `layer-pixel-art`. Isometric and hex game tiles
 that snap to a grid are a different job (`tile_grid`), covered in `layer-tilesets`. To hand finished
@@ -85,7 +96,7 @@ textures to an engine as a tileset, `export_tileset` accepts tileable textures o
 1. `list_models` with `filter.use_case: "text_to_image"` and
    `filter.capabilities: {tileability: true, square: true}`. Take the first result: it wraps
    natively, so no join is needed.
-2. `get_model`, for the material outputs it offers.
+2. `get_model`, for its sizes and `prompt_guide`.
 3. Prompt: "Seamless tileable texture of worn dungeon flagstones with moss in the joints, covering
    roughly 2 metres square with about eight stones across. Even diffuse flat lighting, no directional
    shadows, no cast shadows. Uniform distribution of wear and moss across the whole tile, no focal
@@ -94,6 +105,8 @@ textures to an engine as a tileset, `export_tileset` accepts tileable textures o
    filter returned nothing, the same flag on any image model with `tile_texture: "ORGANIC"` (moss
    and stone joints read as organic) would join the edges at no extra cost.
 5. Judge each candidate at a 3x3 repeat before choosing.
+6. For a lit scene, run the chosen tile through a `generate_pbr_materials` model that reads maps, as its
+   own estimate.
 
 ## Common mistakes
 
@@ -105,5 +118,5 @@ textures to an engine as a tileset, `export_tileset` accepts tileable textures o
 - Accepting directional lighting baked into the tile.
 - A dramatic hero feature that becomes a visible grid when repeated.
 - Judging the tile on its own rather than tiled at 3x3.
-- Deriving normal maps from the colour map when the model could return them directly.
+- Shipping colour alone to a lit scene when `generate_pbr_materials` could read the maps.
 - Requesting a perspective view of a surface instead of a top-down orthographic one.

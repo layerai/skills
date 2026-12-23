@@ -32,7 +32,7 @@ gap.
 | Smoke, dust, debris, ink   | Flat key colour, then remove it per frame; these need real alpha                         |
 | The look                   | `text_to_image` still, one effect, centred, nothing else in frame                        |
 | The motion                 | `image_to_video` with the still as `first_frame`                                         |
-| A looping effect           | `loop` capability, the same still as `first_frame` and `last_frame`                      |
+| A looping effect           | The same still as `first_frame` and `last_frame`, then check the seam                    |
 | A locked camera            | `video_effects: [{type: "STATIC"}]` where the model exposes it, and say it in the prompt |
 | Frames out of the clip     | The clip's `file_id` in an image slot with `video_frame_seconds`, one run per frame      |
 | The flipbook               | `pack_sprite_sheet` with the frames' `file_ids` in play order                            |
@@ -50,8 +50,10 @@ Engines composite effects one of two ways, and the background has to match.
   the effect, then remove it frame by frame with a `background_removal` model. Wispy edges suffer,
   so prefer dense, defined shapes for these effects.
 
-Do not promise transparent video. Nothing in a video run's schema delivers an alpha channel, so
-transparency is made on the extracted frames, not on the clip.
+A video generation returns no alpha channel, so do not promise one from the prompt. For a flipbook,
+make transparency on the extracted frames. When the user needs a transparent clip, run a
+`background_removal` model with `filter.modality: "video"` on the finished one; read the model
+descriptions for the one that keeps soft edges and motion blur, and inspect the wisps before delivering.
 
 ## Isolate and centre
 
@@ -70,9 +72,9 @@ A one-shot effect has three phases, and the prompt should name all of them with 
 nothing). An effect that starts at full intensity reads as a glitch, and one that never fully fades
 leaves a ghost on its last frame. End one-shots on empty black.
 
-Loops (auras, portals, torch flames) have no beginning or end: cyclical motion only, and the loop
-capability. See `layer-video` for why prompting "looping" alone produces a clip that jumps at the
-seam.
+Loops (auras, portals, torch flames) have no beginning or end: cyclical motion only, one still at both
+ends. No video model composes a loop on request, so check the seam and cut it as `layer-video`
+describes.
 
 ## Frames out of the clip
 
@@ -99,12 +101,12 @@ the effect will jitter.
    centred, entirely within frame, pure black background, no ground, no scenery, top-down view."
    Approve one.
 2. `list_models` with `filter.use_case: "image_to_video"` and
-   `filter.capabilities: {fixed_duration: true}`; `get_model` on the first result to see which
-   frame slots and `video_effects` it takes.
+   `filter.guidance_file_types: ["first_frame"]`; `get_model` on the first result for its lengths and
+   the `video_effects` it takes.
 3. Motion prompt with phases: "A small ember gathers for a quarter second, bursts outward fast, then
    flames and embers dissipate to nothing by the end. Locked-off camera, black background throughout."
    Pass the approved still's `file_id` as `first_frame`, `video_effects: [{type: "STATIC"}]` if supported,
-   a short `duration_seconds`.
+   the shortest `duration_seconds` the model lists that fits the effect.
 4. Price the job as a whole: the video plus eight frame runs, each estimated as the run it will be.
    Over 20 CUs, ask and wait for an explicit yes.
 5. Execute, poll at `poll_interval_seconds`. Pull eight frames at evenly spaced
@@ -118,6 +120,6 @@ the effect will jitter.
 - A scene, floor, or character in the frame around the effect.
 - An effect that clips the frame edge.
 - A one-shot with no anticipation, or one that never fully fades.
-- Promising a transparent video.
+- Promising a transparent video straight from a generation.
 - Trimming frames one by one before packing, so the flipbook jitters.
 - Leaving `batch_size` at four on per-frame runs and paying four times.
